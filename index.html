@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ZeroChat P2P — Chat Ghép Đôi Ẩn Danh</title>
+  <title>ZeroChat P2P — Ghép Đôi, Kênh Thế Giới &amp; Nhắn Tin Ẩn Danh</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- MQTT.js cho tầng Signaling WSS không cần Backend -->
+  <!-- MQTT.js cho tầng Signaling & Realtime WSS không cần Backend -->
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <!-- Google Font: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <script>
     tailwind.config = {
@@ -33,28 +33,28 @@
       margin: 0;
       padding: 0;
       overflow: hidden;
-      background-color: #07090f;
+      background-color: #06080f;
       font-family: 'Inter', system-ui, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
 
     .bg-mesh {
       background:
-        radial-gradient(circle at 12% 15%, rgba(99, 102, 241, 0.16), transparent 40%),
-        radial-gradient(circle at 88% 18%, rgba(16, 185, 129, 0.12), transparent 38%),
-        radial-gradient(circle at 50% 92%, rgba(139, 92, 246, 0.14), transparent 45%),
-        #07090f;
+        radial-gradient(circle at 12% 14%, rgba(99, 102, 241, 0.18), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(16, 185, 129, 0.13), transparent 40%),
+        radial-gradient(circle at 50% 92%, rgba(139, 92, 246, 0.14), transparent 46%),
+        #06080f;
     }
 
     .glass {
-      background: rgba(17, 22, 34, 0.7);
+      background: rgba(15, 20, 32, 0.72);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .glass-strong {
-      background: rgba(13, 17, 28, 0.9);
+      background: rgba(12, 16, 27, 0.92);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
       border: 1px solid rgba(255, 255, 255, 0.12);
@@ -104,11 +104,11 @@
 </head>
 
 <body class="bg-mesh text-slate-100 antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
-  <div id="app" class="flex flex-col h-[100dvh] w-full max-w-5xl mx-auto md:py-4 md:px-4">
+  <div id="app" class="flex flex-col h-[100dvh] w-full max-w-6xl mx-auto md:py-3 md:px-4">
     <div class="flex flex-col flex-1 min-h-0 glass md:rounded-3xl shadow-2xl overflow-hidden relative">
 
       <!-- ==================== HEADER CHUNG ==================== -->
-      <header class="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-slate-950/40 shrink-0 z-20">
+      <header class="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-slate-950/50 shrink-0 z-20">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-emerald-400 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
             <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
@@ -118,44 +118,76 @@
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <h1 class="font-bold text-sm sm:text-base tracking-tight text-white truncate">ZeroChat P2P</h1>
-              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span id="onlineCountText">Trực tuyến</span>
+              <span id="netBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+                <span id="netBadgeDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="onlineCountText">Đang kết nối...</span>
               </span>
             </div>
-            <p class="text-[11px] text-slate-400 truncate">0% Lưu Server • Ghép Theo Tuổi &amp; Giới Tính</p>
+            <p class="text-[11px] text-slate-400 truncate hidden sm:block">0% Lưu Server • Ghép Đôi, Kênh Thế Giới &amp; Tin Nhắn Riêng</p>
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <button id="btnOpenSettings" title="Cài đặt hồ sơ, danh sách chặn & kết nối" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 transition active:scale-95">
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Avatar nhanh của bản thân -->
+          <button id="btnHeaderProfile" title="Hồ sơ & Cài đặt" class="hidden sm:flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 transition active:scale-95">
+            <div id="headerMyAvatar" class="w-7 h-7 rounded-full overflow-hidden bg-gradient-to-br from-indigo-500 to-emerald-400 flex items-center justify-center text-xs font-bold text-white shrink-0">?</div>
+            <span id="headerMyName" class="text-xs font-medium text-slate-200 max-w-[100px] truncate">...</span>
+          </button>
+
+          <!-- Nút Cài đặt -->
+          <button id="btnOpenSettings" title="Cài đặt hồ sơ, danh sách chặn & kết nối" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 transition active:scale-95">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
           </button>
-
-          <button id="btnOpenArch" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/25 text-indigo-200 text-xs font-medium transition active:scale-95">
-            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
-            </svg>
-            <span class="hidden sm:inline">Deploy 1.000+ User</span>
-          </button>
         </div>
       </header>
 
-      <!-- ==================== MÀN HÌNH 1: ONBOARDING (THIẾT LẬP HỒ SƠ LẦN ĐẦU) ==================== -->
+      <!-- ==================== THANH ĐIỀU HƯỚNG 3 TAB CHÍNH ==================== -->
+      <nav id="mainNav" class="hidden grid grid-cols-3 border-b border-white/10 bg-slate-950/35 shrink-0 z-10">
+        <button data-nav="match" class="nav-tab-btn flex items-center justify-center gap-2 py-3 text-xs sm:text-sm font-semibold border-b-2 border-indigo-400 text-indigo-300 transition">
+          <span>💫</span>
+          <span>Ghép Đôi</span>
+        </button>
+        <button data-nav="world" class="nav-tab-btn flex items-center justify-center gap-2 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition">
+          <span>🌍</span>
+          <span>Kênh Thế Giới</span>
+        </button>
+        <button data-nav="dm" class="nav-tab-btn relative flex items-center justify-center gap-2 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition">
+          <span>💬</span>
+          <span class="truncate">Tin Nhắn &amp; Theo Dõi</span>
+          <span id="dmUnreadBadge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center shadow">0</span>
+        </button>
+      </nav>
+
+      <!-- ==================== MÀN HÌNH ONBOARDING (THIẾT LẬP HỒ SƠ LẦN ĐẦU) ==================== -->
       <main id="screenOnboarding" class="hidden flex-1 overflow-y-auto px-4 py-6 sm:px-8 flex flex-col items-center">
         <form id="onboardingForm" class="w-full max-w-lg space-y-5 my-auto">
-          <div class="text-center space-y-2">
+          <div class="text-center space-y-1.5">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/25 text-indigo-300 text-xs font-medium">
               ✨ Thiết lập hồ sơ ẩn danh
             </div>
             <h2 class="text-2xl sm:text-3xl font-bold text-white">Chào mừng đến ZeroChat</h2>
-            <p class="text-xs sm:text-sm text-slate-400">Thông tin chỉ lưu trên thiết bị của bạn để ghép đôi đúng đối tượng và gần tuổi nhất.</p>
+            <p class="text-xs sm:text-sm text-slate-400">0% lưu trữ trên máy chủ. Hồ sơ chỉ lưu trên thiết bị của bạn.</p>
           </div>
 
           <div class="glass rounded-2xl p-5 space-y-4">
+            <!-- Tải ảnh đại diện (Avatar) -->
+            <div class="flex flex-col items-center gap-2.5 pb-1">
+              <input id="obAvatarInput" type="file" accept="image/*" class="hidden" />
+              <div class="relative group cursor-pointer" id="obAvatarPreviewWrap">
+                <div id="obAvatarPreview" class="w-20 h-20 rounded-full overflow-hidden bg-gradient-to-br from-indigo-500 via-violet-500 to-emerald-400 flex items-center justify-center text-2xl font-bold text-white shadow-xl border-2 border-white/20">
+                  ?
+                </div>
+                <div class="absolute inset-0 rounded-full bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center text-[11px] font-medium text-white transition">Đổi ảnh</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" id="btnObPickAvatar" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-medium text-slate-200 transition">📷 Tải ảnh đại diện</button>
+                <button type="button" id="btnObRemoveAvatar" class="hidden px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-medium text-rose-300 transition">Xóa ảnh</button>
+              </div>
+            </div>
+
             <!-- Biệt danh & Tuổi -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div class="sm:col-span-2 space-y-1.5">
@@ -171,7 +203,7 @@
             <!-- Giới tính của bạn -->
             <div class="space-y-1.5">
               <label class="block text-xs font-semibold text-slate-300">Giới tính của bạn</label>
-              <div class="grid grid-cols-3 gap-2" id="obGenderGroup">
+              <div class="grid grid-cols-3 gap-2">
                 <button type="button" data-val="Nam" class="ob-gender-btn py-2.5 rounded-xl border text-xs font-medium transition bg-indigo-500/20 border-indigo-400/60 text-white">👨 Nam</button>
                 <button type="button" data-val="Nữ" class="ob-gender-btn py-2.5 rounded-xl border text-xs font-medium transition bg-white/5 border-white/10 text-slate-300 hover:bg-white/10">👩 Nữ</button>
                 <button type="button" data-val="LGBT" class="ob-gender-btn py-2.5 rounded-xl border text-xs font-medium transition bg-white/5 border-white/10 text-slate-300 hover:bg-white/10">🌈 LGBT</button>
@@ -180,8 +212,8 @@
 
             <!-- Mong muốn gặp ai -->
             <div class="space-y-1.5">
-              <label class="block text-xs font-semibold text-slate-300">Mong muốn gặp ai</label>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="obPrefGroup">
+              <label class="block text-xs font-semibold text-slate-300">Mong muốn gặp khi ghép đôi</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <button type="button" data-val="Bất kỳ" class="ob-pref-btn py-2.5 rounded-xl border text-xs font-medium transition bg-emerald-500/20 border-emerald-400/60 text-white">✨ Bất kỳ</button>
                 <button type="button" data-val="Nam" class="ob-pref-btn py-2.5 rounded-xl border text-xs font-medium transition bg-white/5 border-white/10 text-slate-300 hover:bg-white/10">👨 Nam</button>
                 <button type="button" data-val="Nữ" class="ob-pref-btn py-2.5 rounded-xl border text-xs font-medium transition bg-white/5 border-white/10 text-slate-300 hover:bg-white/10">👩 Nữ</button>
@@ -192,214 +224,265 @@
             <!-- Giới thiệu bản thân -->
             <div class="space-y-1.5">
               <label class="block text-xs font-semibold text-slate-300">Giới thiệu bản thân</label>
-              <textarea id="obBio" rows="3" maxlength="160" placeholder="Viết vài dòng về bạn để người lạ dễ bắt chuyện hơn (VD: Thích nghe Lofi, tìm người tâm sự tối muộn...)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/70 border border-white/10 focus:border-indigo-400 focus:outline-none text-sm text-white placeholder-slate-500 resize-none"></textarea>
+              <textarea id="obBio" rows="3" maxlength="160" placeholder="Viết vài dòng về bạn để mọi người dễ bắt chuyện hơn..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/70 border border-white/10 focus:border-indigo-400 focus:outline-none text-sm text-white placeholder-slate-500 resize-none"></textarea>
             </div>
           </div>
 
           <button type="submit" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-indigo-500 via-violet-500 to-emerald-500 hover:brightness-110 active:scale-[0.99] text-white font-semibold text-base shadow-xl shadow-indigo-500/25 transition">
-            Lưu hồ sơ &amp; Vào sảnh
+            Lưu hồ sơ &amp; Bắt đầu
           </button>
         </form>
       </main>
 
-      <!-- ==================== MÀN HÌNH 2: SẢNH CHÍNH (LOBBY) ==================== -->
-      <main id="screenLobby" class="hidden flex-1 overflow-y-auto px-4 py-6 sm:px-8 flex flex-col items-center">
-        <div class="w-full max-w-xl space-y-5 my-auto">
-          <!-- Thẻ hồ sơ cá nhân -->
-          <div class="glass rounded-2xl p-5 space-y-3 relative overflow-hidden">
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex items-center gap-3.5 min-w-0">
-                <div id="lobbyAvatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-emerald-400 flex items-center justify-center text-lg font-bold text-white shadow-lg shrink-0">
-                  ?
-                </div>
-                <div class="min-w-0">
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <h2 id="lobbyNickname" class="text-base sm:text-lg font-bold text-white truncate">...</h2>
-                    <span id="lobbyAgeGender" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">20 • Nam</span>
+      <!-- ==================== TAB 1: GHÉP ĐÔI 1-1 ==================== -->
+      <section id="tabMatch" class="hidden flex-1 flex flex-col min-h-0">
+        <!-- 1A. Sảnh Ghép Đôi -->
+        <div id="matchLobbyView" class="flex-1 overflow-y-auto px-4 py-6 sm:px-8 flex flex-col items-center">
+          <div class="w-full max-w-lg space-y-5 my-auto">
+            <div class="glass rounded-2xl p-5 space-y-3">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div id="lobbyAvatar" class="w-14 h-14 rounded-full overflow-hidden bg-gradient-to-br from-indigo-500 to-emerald-400 flex items-center justify-center text-xl font-bold text-white shadow-lg shrink-0 border border-white/15">?</div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <h2 id="lobbyNickname" class="text-base sm:text-lg font-bold text-white truncate">...</h2>
+                      <span id="lobbyAgeGender" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">20 • Nam</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5">Mong muốn gặp: <span id="lobbyPref" class="text-emerald-300 font-medium">Bất kỳ</span></p>
                   </div>
-                  <p class="text-xs text-slate-400 mt-0.5">Mong muốn gặp: <span id="lobbyPref" class="text-emerald-300 font-medium">Bất kỳ</span></p>
                 </div>
+                <button id="btnEditProfileQuick" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-300 transition shrink-0">
+                  Sửa hồ sơ
+                </button>
               </div>
-              <button id="btnEditProfileQuick" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-300 transition shrink-0">
-                Sửa hồ sơ
-              </button>
+              <div class="p-3 rounded-xl bg-slate-950/50 border border-white/5 text-xs sm:text-sm text-slate-300 italic leading-relaxed" id="lobbyBio">
+                "Chưa có lời giới thiệu bản thân."
+              </div>
             </div>
-            <div class="p-3 rounded-xl bg-slate-950/50 border border-white/5 text-xs sm:text-sm text-slate-300 italic leading-relaxed" id="lobbyBio">
-              "Chưa có lời giới thiệu bản thân."
-            </div>
-          </div>
 
-          <!-- Chọn chế độ kết nối -->
-          <div class="glass rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">Chế độ kết nối</label>
-              <span id="modeHint" class="text-[11px] text-indigo-300">WebRTC P2P + MQTT Fallback</span>
-            </div>
-            <div class="grid grid-cols-3 gap-2">
-              <button data-mode="online" class="mode-btn flex flex-col items-center justify-center gap-1 p-2.5 rounded-xl border text-xs font-medium transition bg-indigo-500/20 border-indigo-400/60 text-white">
-                <span class="text-base">🌐</span>
-                <span>Online P2P</span>
-              </button>
-              <button data-mode="local" class="mode-btn flex flex-col items-center justify-center gap-1 p-2.5 rounded-xl border text-xs font-medium transition bg-white/5 border-white/10 text-slate-300 hover:bg-white/10">
-                <span class="text-base">⚡</span>
-                <span>Test 2 Tab</span>
-              </button>
-              <button data-mode="sim" class="mode-btn flex flex-col items-center justify-center gap-1 p-2.5 rounded-xl border text-xs font-medium transition bg-white/5 border-white/10 text-slate-300 hover:bg-white/10">
-                <span class="text-base">🤖</span>
-                <span>Test Giả Lập</span>
-              </button>
-            </div>
-          </div>
+            <button id="btnStartMatch" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-indigo-500 via-violet-500 to-emerald-500 hover:brightness-110 active:scale-[0.99] text-white font-semibold text-base shadow-xl shadow-indigo-500/25 transition flex items-center justify-center gap-2">
+              <span>Tìm bạn chat phù hợp ngay</span>
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
 
-          <!-- Nút Bắt đầu Tìm bạn chat -->
-          <button id="btnStartMatch" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-indigo-500 via-violet-500 to-emerald-500 hover:brightness-110 active:scale-[0.99] text-white font-semibold text-base shadow-xl shadow-indigo-500/25 transition flex items-center justify-center gap-2">
-            <span>Tìm bạn chat phù hợp ngay</span>
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-            </svg>
-          </button>
-
-          <p class="text-center text-[11px] text-slate-500 leading-relaxed">
-            Cuộc trò chuyện được lưu cục bộ trên máy bạn. Đóng web mở lại vẫn còn cho đến khi một trong hai bấm <strong class="text-slate-300">Thoát</strong>.
-          </p>
-        </div>
-      </main>
-
-      <!-- ==================== MÀN HÌNH 3: RADAR ĐANG TÌM KIẾM ==================== -->
-      <main id="screenSearching" class="hidden flex-1 flex flex-col items-center justify-center px-4 py-8 text-center">
-        <div class="relative w-64 h-64 flex items-center justify-center mb-5">
-          <div class="radar-ring"></div>
-          <div class="radar-ring"></div>
-          <div class="radar-ring"></div>
-          <div class="w-16 h-16 rounded-full bg-gradient-to-br from-indigo-500 to-emerald-400 flex items-center justify-center shadow-lg shadow-indigo-500/40 z-10">
-            <svg class="w-8 h-8 text-white animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
+            <p class="text-center text-[11px] text-slate-400 leading-relaxed">
+              Tự động lọc đúng giới tính 2 chiều, ưu tiên người gần tuổi nhất và loại bỏ hoàn toàn các thiết bị đã chặn.<br/>
+              Đóng web mở lại vẫn giữ nguyên cuộc trò chuyện cho đến khi bấm <strong class="text-slate-200">Thoát</strong>.
+            </p>
           </div>
         </div>
 
-        <h3 id="searchingTitle" class="text-xl font-semibold text-white mb-1.5">Đang tìm bạn chat phù hợp...</h3>
-        <p id="searchingFilterText" class="text-sm text-indigo-300 mb-6">Đang tìm Bất kỳ • Ưu tiên gần 20 tuổi...</p>
+        <!-- 1B. Radar Đang Tìm Kiếm -->
+        <div id="matchSearchView" class="hidden flex-1 flex flex-col items-center justify-center px-4 py-8 text-center">
+          <div class="relative w-64 h-64 flex items-center justify-center mb-5">
+            <div class="radar-ring"></div>
+            <div class="radar-ring"></div>
+            <div class="radar-ring"></div>
+            <div class="w-16 h-16 rounded-full bg-gradient-to-br from-indigo-500 to-emerald-400 flex items-center justify-center shadow-lg shadow-indigo-500/40 z-10">
+              <svg class="w-8 h-8 text-white animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+          </div>
 
-        <div class="flex items-center gap-3">
-          <button id="btnCancelSearch" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-slate-200 text-sm font-medium transition active:scale-95">
+          <h3 class="text-xl font-semibold text-white mb-1.5">Đang tìm bạn chat phù hợp...</h3>
+          <p id="searchingFilterText" class="text-sm text-indigo-300 mb-6">Đang tìm Bất kỳ • Ưu tiên gần tuổi nhất...</p>
+
+          <button id="btnCancelSearch" class="px-6 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-slate-200 text-sm font-medium transition active:scale-95">
             Hủy tìm kiếm
           </button>
-          <button id="btnSwitchToSim" class="px-4 py-2.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/25 text-indigo-200 text-sm font-medium transition active:scale-95">
-            Thử với Bot giả lập
-          </button>
         </div>
-      </main>
 
-      <!-- ==================== MÀN HÌNH 4: PHÒNG CHAT TRỰC TIẾP ==================== -->
-      <main id="screenChat" class="hidden flex-1 flex flex-col min-h-0">
-        <!-- Thanh thông tin đối phương & Nút Chặn / Thoát -->
-        <div class="flex items-center justify-between gap-2 px-3 sm:px-4 py-2.5 bg-slate-900/70 border-b border-white/10 shrink-0">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="relative shrink-0">
-              <div id="partnerHeaderAvatar" class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 to-indigo-500 flex items-center justify-center font-bold text-sm text-white">
-                ?
+        <!-- 1C. Phòng Chat Ghép Đôi 1-1 -->
+        <div id="matchChatView" class="hidden flex-1 flex flex-col min-h-0">
+          <!-- Header đối phương -->
+          <div class="flex items-center justify-between gap-2 px-3 sm:px-4 py-2.5 bg-slate-900/70 border-b border-white/10 shrink-0">
+            <button type="button" id="btnViewMatchPartnerProfile" class="flex items-center gap-2.5 min-w-0 text-left hover:bg-white/5 p-1 -ml-1 rounded-xl transition">
+              <div class="relative shrink-0">
+                <div id="partnerHeaderAvatar" class="w-10 h-10 rounded-full overflow-hidden bg-gradient-to-br from-violet-500 to-indigo-500 flex items-center justify-center font-bold text-sm text-white border border-white/15">?</div>
+                <span id="connStatusDot" class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 border-2 border-slate-900"></span>
               </div>
-              <span id="connStatusDot" class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-slate-900"></span>
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span id="partnerHeaderName" class="text-xs sm:text-sm font-bold text-white truncate">Người lạ</span>
-                <span id="partnerHeaderMeta" class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-white/10 text-slate-300 shrink-0">20 • Nữ</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span id="partnerHeaderName" class="text-xs sm:text-sm font-bold text-white truncate">Người lạ</span>
+                  <span id="partnerHeaderMeta" class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-white/10 text-slate-300 shrink-0">20 • Nữ</span>
+                </div>
+                <p id="connStatusText" class="text-[11px] text-emerald-300 truncate">Đang trực tuyến • P2P</p>
               </div>
-              <p id="connStatusText" class="text-[11px] text-emerald-300 truncate">Đang trực tuyến • P2P</p>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <!-- Nút Chặn thiết bị -->
-            <button id="btnBlockPartner" title="Chặn thiết bị người này" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 text-xs font-semibold transition active:scale-95 flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-              </svg>
-              <span>Chặn</span>
             </button>
 
-            <!-- Nút Thoát có xác nhận -->
-            <button id="btnExitChat" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-slate-200 text-xs font-semibold transition active:scale-95 flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-              </svg>
-              <span>Thoát</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="btnBlockPartner" title="Chặn thiết bị người này" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 text-xs font-semibold transition active:scale-95 flex items-center gap-1">
+                <span>🚫</span>
+                <span class="hidden sm:inline">Chặn</span>
+              </button>
+              <button id="btnExitChat" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-slate-200 text-xs font-semibold transition active:scale-95 flex items-center gap-1">
+                <span>🚪</span>
+                <span>Thoát</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Khung tin nhắn ghép đôi -->
+          <div id="matchMessagesContainer" class="flex-1 overflow-y-auto px-3 sm:px-4 py-4 space-y-3 scroll-smooth"></div>
+
+          <!-- Banner khi đối phương thoát -->
+          <div id="partnerLeftBanner" class="hidden px-4 py-3 bg-rose-950/50 border-t border-rose-500/30 flex items-center justify-between gap-3 shrink-0">
+            <span class="text-xs sm:text-sm text-rose-200 font-medium">Đối phương đã thoát cuộc trò chuyện.</span>
+            <button id="btnReturnLobbyAfterLeft" class="px-3.5 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold transition shrink-0">
+              Về sảnh tìm người mới
             </button>
           </div>
-        </div>
 
-        <!-- Khung tin nhắn -->
-        <div id="messagesContainer" class="flex-1 overflow-y-auto px-3 sm:px-4 py-4 space-y-3 scroll-smooth">
-          <!-- Thẻ giới thiệu đối phương & tin nhắn render tại đây -->
-        </div>
-
-        <!-- Banner khi đối phương đã thoát -->
-        <div id="partnerLeftBanner" class="hidden px-4 py-3 bg-rose-950/50 border-t border-rose-500/30 flex items-center justify-between gap-3 shrink-0">
-          <span class="text-xs sm:text-sm text-rose-200 font-medium">Đối phương đã thoát cuộc trò chuyện.</span>
-          <button id="btnReturnLobbyAfterLeft" class="px-3.5 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold transition shrink-0">
-            Về sảnh tìm người mới
-          </button>
-        </div>
-
-        <!-- Chỉ báo đối phương đang nhập -->
-        <div id="typingIndicator" class="hidden px-4 py-1.5 text-xs text-slate-400 flex items-center gap-2 shrink-0">
-          <div class="flex items-center gap-1 bg-white/5 px-2.5 py-1.5 rounded-full border border-white/10">
-            <span class="typing-dot"></span>
-            <span class="typing-dot"></span>
-            <span class="typing-dot"></span>
+          <!-- Chỉ báo đang nhập -->
+          <div id="matchTypingIndicator" class="hidden px-4 py-1.5 text-xs text-slate-400 flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-1 bg-white/5 px-2.5 py-1.5 rounded-full border border-white/10">
+              <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+            </div>
+            <span>Đối phương đang nhập...</span>
           </div>
-          <span id="typingText">Đối phương đang nhập...</span>
+
+          <!-- Thanh nhập tin nhắn Ghép đôi -->
+          <div id="matchComposerMount" class="shrink-0"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: KÊNH THẾ GIỚI (WORLD CHAT) ==================== -->
+      <section id="tabWorld" class="hidden flex-1 flex min-h-0 relative">
+        <!-- Cột chính: Khung chat Kênh Thế Giới -->
+        <div class="flex-1 flex flex-col min-w-0 min-h-0">
+          <div class="flex items-center justify-between px-4 py-2.5 bg-slate-900/60 border-b border-white/10 shrink-0">
+            <div>
+              <h2 class="text-sm font-bold text-white flex items-center gap-1.5">🌍 Kênh Thế Giới</h2>
+              <p class="text-[11px] text-slate-400">Bấm vào Avatar hoặc tên bất kỳ ai để xem hồ sơ, theo dõi &amp; nhắn tin riêng</p>
+            </div>
+            <button id="btnToggleWorldOnlineMobile" class="lg:hidden px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold flex items-center gap-1.5 shrink-0">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="worldOnlineBtnCount">1 Online</span>
+            </button>
+          </div>
+
+          <div id="worldMessagesContainer" class="flex-1 overflow-y-auto px-3 sm:px-4 py-4 space-y-3 scroll-smooth"></div>
+
+          <!-- Thanh nhập tin nhắn Kênh Thế Giới -->
+          <div id="worldComposerMount" class="shrink-0"></div>
         </div>
 
-        <!-- Popover Chọn Emoji chia nhóm -->
-        <div id="emojiPicker" class="hidden px-3 py-2.5 border-t border-white/10 bg-slate-900/95 shrink-0 space-y-2">
-          <div class="flex items-center gap-1.5 border-b border-white/10 pb-2" id="emojiTabs">
-            <button type="button" data-cat="smileys" class="emoji-tab-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-500/25 text-indigo-200">Cảm xúc</button>
-            <button type="button" data-cat="gestures" class="emoji-tab-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:bg-white/5">Cử chỉ</button>
-            <button type="button" data-cat="hearts" class="emoji-tab-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:bg-white/5">Tim &amp; Biểu tượng</button>
+        <!-- Cột phải: Danh sách người đang Online (Desktop cố định, Mobile dạng drawer) -->
+        <aside id="worldOnlineSidebar" class="hidden lg:flex flex-col w-64 border-l border-white/10 bg-slate-950/60 shrink-0 absolute lg:static inset-y-0 right-0 z-30 backdrop-blur-xl lg:backdrop-blur-none">
+          <div class="flex items-center justify-between px-4 py-3 border-b border-white/10 shrink-0">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              Đang trực tuyến (<span id="worldOnlineSidebarCount">1</span>)
+            </span>
+            <button id="btnCloseWorldOnlineMobile" class="lg:hidden p-1 rounded-lg hover:bg-white/10 text-slate-400">✕</button>
+          </div>
+          <div id="worldOnlineList" class="flex-1 overflow-y-auto p-2.5 space-y-1.5"></div>
+        </aside>
+      </section>
+
+      <!-- ==================== TAB 3: TIN NHẮN RIÊNG (DM) & THEO DÕI ==================== -->
+      <section id="tabDM" class="hidden flex-1 flex min-h-0">
+        <!-- Cột trái: Danh sách DM / Đang theo dõi / Người theo dõi -->
+        <div id="dmListPane" class="w-full md:w-80 border-r border-white/10 flex flex-col min-h-0 bg-slate-950/30 shrink-0">
+          <!-- Sub-tabs -->
+          <div class="grid grid-cols-3 gap-1 p-2 border-b border-white/10 shrink-0">
+            <button data-dmtab="chats" class="dm-subtab-btn py-2 rounded-xl text-xs font-semibold bg-indigo-500/25 text-indigo-200 transition">Tin nhắn</button>
+            <button data-dmtab="following" class="dm-subtab-btn py-2 rounded-xl text-xs font-semibold text-slate-400 hover:bg-white/5 transition">Đang theo dõi</button>
+            <button data-dmtab="followers" class="dm-subtab-btn py-2 rounded-xl text-xs font-semibold text-slate-400 hover:bg-white/5 transition">Người theo dõi</button>
+          </div>
+
+          <div id="dmListContainer" class="flex-1 overflow-y-auto p-2.5 space-y-1.5"></div>
+        </div>
+
+        <!-- Cột phải: Khung chat DM đang mở -->
+        <div id="dmChatPane" class="hidden md:flex flex-1 flex-col min-w-0 min-h-0">
+          <!-- Trạng thái chưa chọn cuộc trò chuyện -->
+          <div id="dmEmptyState" class="flex-1 flex flex-col items-center justify-center p-6 text-center text-slate-400 space-y-2">
+            <div class="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-2xl">💬</div>
+            <p class="text-sm font-medium text-slate-300">Chọn một người để nhắn tin riêng</p>
+            <p class="text-xs text-slate-500 max-w-xs">Bạn có thể theo dõi và nhắn tin riêng với bất kỳ ai từ Kênh Thế Giới hoặc Ghép Đôi.</p>
+          </div>
+
+          <!-- Phòng chat DM đang hoạt động -->
+          <div id="dmActiveChatWrap" class="hidden flex-1 flex flex-col min-h-0">
+            <div class="flex items-center justify-between gap-2 px-3 sm:px-4 py-2.5 bg-slate-900/70 border-b border-white/10 shrink-0">
+              <div class="flex items-center gap-2 min-w-0">
+                <button id="btnBackToDmList" class="md:hidden p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 shrink-0">←</button>
+                <button type="button" id="btnViewDmPartnerProfile" class="flex items-center gap-2.5 min-w-0 text-left hover:bg-white/5 p-1 rounded-xl transition">
+                  <div id="dmHeaderAvatar" class="w-9 h-9 rounded-full overflow-hidden bg-gradient-to-br from-indigo-500 to-emerald-400 flex items-center justify-center font-bold text-sm text-white shrink-0">?</div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <span id="dmHeaderName" class="text-xs sm:text-sm font-bold text-white truncate">...</span>
+                      <span id="dmHeaderMeta" class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-white/10 text-slate-300 shrink-0">...</span>
+                    </div>
+                    <p id="dmHeaderStatus" class="text-[11px] text-slate-400 truncate">Tin nhắn riêng tư</p>
+                  </div>
+                </button>
+              </div>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button id="btnBlockDmPartner" title="Chặn người này" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 text-xs font-semibold transition">🚫</button>
+                <button id="btnLeaveDmChat" title="Rời / Xóa đoạn chat" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-slate-200 text-xs font-semibold transition">🚪 Thoát</button>
+              </div>
+            </div>
+
+            <div id="dmMessagesContainer" class="flex-1 overflow-y-auto px-3 sm:px-4 py-4 space-y-3 scroll-smooth"></div>
+
+            <div id="dmTypingIndicator" class="hidden px-4 py-1.5 text-xs text-slate-400 flex items-center gap-2 shrink-0">
+              <div class="flex items-center gap-1 bg-white/5 px-2.5 py-1.5 rounded-full border border-white/10">
+                <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+              </div>
+              <span>Đang nhập...</span>
+            </div>
+
+            <div id="dmComposerMount" class="shrink-0"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== THANH SOẠN THẢO ĐA PHƯƠNG TIỆN DÙNG CHUNG ==================== -->
+      <div id="sharedComposer" class="hidden shrink-0">
+        <!-- Popover Chọn Emoji 5 nhóm -->
+        <div id="emojiPicker" class="hidden px-3 py-2.5 border-t border-white/10 bg-slate-900/95 space-y-2">
+          <div class="flex items-center gap-1 overflow-x-auto no-scrollbar border-b border-white/10 pb-2">
+            <button type="button" data-cat="smileys" class="emoji-tab-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-500/25 text-indigo-200 shrink-0">Mặt cười</button>
+            <button type="button" data-cat="feelings" class="emoji-tab-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:bg-white/5 shrink-0">Cảm xúc</button>
+            <button type="button" data-cat="hearts" class="emoji-tab-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:bg-white/5 shrink-0">Trái tim</button>
+            <button type="button" data-cat="activities" class="emoji-tab-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:bg-white/5 shrink-0">Hoạt động</button>
+            <button type="button" data-cat="symbols" class="emoji-tab-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:bg-white/5 shrink-0">Biểu tượng</button>
           </div>
           <div id="emojiGrid" class="flex flex-wrap gap-1 max-h-32 overflow-y-auto"></div>
         </div>
 
-        <!-- Thanh Ghi Âm (Hiện khi đang ghi âm Mic) -->
-        <div id="recordingBar" class="hidden p-3 sm:p-4 border-t border-rose-500/30 bg-rose-950/30 flex items-center justify-between gap-3 shrink-0">
+        <!-- Thanh Ghi Âm Mic -->
+        <div id="recordingBar" class="hidden p-3 sm:p-4 border-t border-rose-500/30 bg-rose-950/35 flex items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <span class="w-3 h-3 rounded-full bg-rose-500 animate-ping"></span>
             <span class="text-sm font-mono font-semibold text-rose-200" id="recordingTimer">00:00</span>
             <span class="text-xs text-rose-300/80 hidden sm:inline">Đang ghi âm...</span>
           </div>
           <div class="flex items-center gap-2">
-            <button type="button" id="btnCancelRecord" title="Hủy ghi âm" class="p-2.5 rounded-xl bg-white/10 hover:bg-rose-500/30 text-rose-200 transition active:scale-95">
-              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-              </svg>
-            </button>
+            <button type="button" id="btnCancelRecord" title="Hủy ghi âm" class="p-2.5 rounded-xl bg-white/10 hover:bg-rose-500/30 text-rose-200 transition active:scale-95">🗑️</button>
             <button type="button" id="btnSendRecord" class="px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs sm:text-sm font-semibold transition active:scale-95 flex items-center gap-1.5 shadow-lg shadow-rose-500/25">
               <span>Gửi ghi âm</span>
-              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-              </svg>
+              <span>➤</span>
             </button>
           </div>
         </div>
 
-        <!-- Thanh Nhập Tin Nhắn Đa Phương Tiện -->
-        <form id="chatForm" class="p-3 sm:p-4 border-t border-white/10 bg-slate-950/50 flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <!-- Input file ảnh ẩn -->
+        <!-- Thanh nhập chính -->
+        <form id="chatForm" class="p-3 sm:p-3.5 border-t border-white/10 bg-slate-950/60 flex items-center gap-1.5 sm:gap-2">
           <input id="imageFileInput" type="file" accept="image/*" class="hidden" />
 
-          <button type="button" id="btnToggleEmoji" title="Chèn Icon / Emoji" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 transition active:scale-95 shrink-0">
-            <span class="text-base leading-none">😊</span>
-          </button>
-
+          <button type="button" id="btnToggleEmoji" title="Chèn Emoji" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 transition active:scale-95 shrink-0">😊</button>
           <button type="button" id="btnPickImage" title="Gửi ảnh (hoặc dán Ctrl+V)" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 transition active:scale-95 shrink-0">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
           </button>
-
           <button type="button" id="btnStartRecord" title="Ghi âm giọng nói" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 transition active:scale-95 shrink-0">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
@@ -415,17 +498,41 @@
             class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-white/10 focus:border-indigo-400/70 focus:outline-none text-sm text-white placeholder-slate-500 transition"
           />
 
-          <button type="submit" id="btnSend" class="px-3.5 sm:px-4 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 active:scale-95 text-white font-medium text-sm transition flex items-center gap-1.5 shrink-0 shadow-lg shadow-indigo-500/25">
+          <button type="submit" class="px-3.5 sm:px-4 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 active:scale-95 text-white font-medium text-sm transition flex items-center gap-1.5 shrink-0 shadow-lg shadow-indigo-500/25">
             <span class="hidden sm:inline">Gửi</span>
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
             </svg>
           </button>
         </form>
-      </main>
+      </div>
 
       <!-- Toast thông báo nổi -->
       <div id="toastContainer" class="pointer-events-none fixed bottom-20 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 items-center"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL HỒ SƠ NGƯỜI DÙNG (XEM TỪ KÊNH THẾ GIỚI / GHÉP ĐÔI / DM) ==================== -->
+  <div id="modalUserProfile" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-strong rounded-3xl w-full max-w-sm p-6 space-y-4 shadow-2xl border border-white/15 text-center relative">
+      <button data-close-modal="modalUserProfile" class="absolute top-4 right-4 p-1.5 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white">✕</button>
+      <div id="upAvatar" class="w-20 h-20 mx-auto rounded-full overflow-hidden bg-gradient-to-br from-indigo-500 to-emerald-400 flex items-center justify-center text-2xl font-bold text-white shadow-xl border-2 border-white/20">?</div>
+      <div class="space-y-1">
+        <h3 id="upNickname" class="text-lg font-bold text-white">...</h3>
+        <div class="flex items-center justify-center gap-2 text-xs">
+          <span id="upAgeGender" class="px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">20 • Nam</span>
+          <span id="upMutualBadge" class="hidden px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">🤝 Đã theo dõi nhau</span>
+        </div>
+      </div>
+      <p id="upBio" class="text-xs sm:text-sm text-slate-300 italic bg-slate-950/60 border border-white/5 rounded-2xl p-3 leading-relaxed">...</p>
+
+      <div id="upActions" class="space-y-2 pt-1">
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnUpFollow" class="py-2.5 px-3 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs sm:text-sm font-semibold transition">➕ Theo dõi</button>
+          <button id="btnUpMessage" class="py-2.5 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs sm:text-sm font-semibold transition">💬 Nhắn tin riêng</button>
+        </div>
+        <button id="btnUpBlock" class="w-full py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-semibold transition">🚫 Chặn người này</button>
+      </div>
     </div>
   </div>
 
@@ -447,7 +554,7 @@
     <div class="glass-strong rounded-3xl w-full max-w-sm p-6 space-y-4 shadow-2xl border border-rose-500/30 text-center">
       <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-500/15 border border-rose-400/30 flex items-center justify-center text-2xl">🚫</div>
       <h3 class="text-lg font-bold text-white">Bạn muốn chặn người này chứ?</h3>
-      <p class="text-xs text-slate-400 leading-relaxed">Sau khi chặn, hai thiết bị sẽ không thể ghép đôi gặp lại nhau trừ khi bạn bỏ chặn trong Cài đặt.</p>
+      <p class="text-xs text-slate-400 leading-relaxed">Sau khi chặn, hai thiết bị sẽ không thể ghép đôi gặp lại nhau và mọi tin nhắn từ họ sẽ bị ẩn trừ khi bạn bỏ chặn trong Cài đặt.</p>
       <div class="grid grid-cols-2 gap-2.5 pt-2">
         <button data-close-modal="modalConfirmBlock" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 text-sm font-medium transition">Hủy</button>
         <button id="btnConfirmBlockYes" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold transition">Chặn ngay</button>
@@ -455,7 +562,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL CÀI ĐẶT (HỒ SƠ / ĐÃ CHẶN / KẾT NỐI) ==================== -->
+  <!-- ==================== MODAL CÀI ĐẶT ==================== -->
   <div id="modalSettings" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
     <div class="glass-strong rounded-3xl w-full max-w-lg max-h-[88dvh] flex flex-col shadow-2xl border border-white/15 overflow-hidden">
       <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 shrink-0">
@@ -463,16 +570,24 @@
         <button data-close-modal="modalSettings" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white">✕</button>
       </div>
 
-      <!-- Tabs -->
       <div class="flex gap-1 px-6 pt-3 border-b border-white/10 shrink-0">
-        <button data-stab="profile" class="stab-btn px-3.5 py-2 text-xs font-semibold border-b-2 border-indigo-400 text-indigo-300">Hồ sơ</button>
+        <button data-stab="profile" class="stab-btn px-3.5 py-2 text-xs font-semibold border-b-2 border-indigo-400 text-indigo-300">Hồ sơ &amp; Avatar</button>
         <button data-stab="blocked" class="stab-btn px-3.5 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200">Danh sách đã chặn</button>
-        <button data-stab="system" class="stab-btn px-3.5 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200">Kết nối &amp; Âm thanh</button>
+        <button data-stab="system" class="stab-btn px-3.5 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200">Âm thanh &amp; Mạng</button>
       </div>
 
       <div class="p-6 overflow-y-auto flex-1">
-        <!-- Tab 1: Chỉnh sửa Hồ sơ -->
+        <!-- Tab 1: Hồ sơ & Avatar -->
         <form id="settingsProfileForm" class="stab-panel space-y-4">
+          <div class="flex items-center gap-4">
+            <input id="setAvatarInput" type="file" accept="image/*" class="hidden" />
+            <div id="setAvatarPreview" class="w-16 h-16 rounded-full overflow-hidden bg-gradient-to-br from-indigo-500 to-emerald-400 flex items-center justify-center text-xl font-bold text-white border border-white/20 shrink-0">?</div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="btnSetPickAvatar" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-medium text-white transition">📷 Đổi ảnh đại diện</button>
+              <button type="button" id="btnSetRemoveAvatar" class="hidden px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-xs font-medium text-rose-300 transition">Xóa ảnh</button>
+            </div>
+          </div>
+
           <div class="grid grid-cols-3 gap-3">
             <div class="col-span-2 space-y-1">
               <label class="text-xs font-semibold text-slate-300">Biệt danh</label>
@@ -516,149 +631,31 @@
 
         <!-- Tab 2: Danh sách đã chặn -->
         <div id="settingsBlockedPanel" class="stab-panel hidden space-y-3">
-          <p class="text-xs text-slate-400">Các thiết bị dưới đây sẽ không thể ghép đôi với bạn. Bấm <strong>Bỏ chặn</strong> để cho phép gặp lại.</p>
-          <div id="blockedListContainer" class="space-y-2">
-            <!-- Render bằng JS -->
-          </div>
+          <p class="text-xs text-slate-400">Các thiết bị dưới đây sẽ không thể ghép đôi, nhắn tin riêng hay hiển thị trên Kênh Thế Giới.</p>
+          <div id="blockedListContainer" class="space-y-2"></div>
         </div>
 
-        <!-- Tab 3: Kết nối & Âm thanh -->
+        <!-- Tab 3: Âm thanh & Trạng thái mạng -->
         <div id="settingsSystemPanel" class="stab-panel hidden space-y-4">
           <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-950/60 border border-white/10">
             <div>
               <div class="text-sm font-medium text-white">Âm thanh thông báo</div>
-              <div class="text-xs text-slate-400">Phát âm thanh nhẹ khi có tin nhắn hoặc ghép đôi</div>
+              <div class="text-xs text-slate-400">Phát âm thanh nhẹ khi có tin nhắn, ghép đôi hoặc người theo dõi</div>
             </div>
             <button type="button" id="btnSettingsSoundToggle" class="px-3.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-semibold">Đang bật</button>
           </div>
 
-          <div class="space-y-2">
-            <label class="block text-xs font-semibold text-slate-300">Custom WebSocket Signaling Server (Tùy chọn)</label>
-            <input id="inputCustomWsUrl" type="url" placeholder="wss://your-server.onrender.com (để trống dùng MQTT)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-white/10 focus:border-indigo-400 focus:outline-none text-sm text-white placeholder-slate-500" />
-            <div class="flex justify-end gap-2">
-              <button type="button" id="btnSaveWsUrl" class="px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold">Lưu Server</button>
+          <div class="p-4 rounded-2xl bg-slate-950/60 border border-white/10 space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400">Trạng thái mạng WSS:</span>
+              <span id="settingsNetStatus" class="font-semibold text-emerald-300">Đang kết nối...</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400">Mã thiết bị ẩn danh:</span>
+              <code id="displayDeviceId" class="text-indigo-300 font-mono">...</code>
             </div>
           </div>
-
-          <div class="p-3 rounded-xl bg-slate-950/50 border border-white/5 text-[11px] text-slate-400">
-            Mã thiết bị của bạn: <code id="displayDeviceId" class="text-indigo-300 font-mono">...</code>
-          </div>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL DEPLOY 1.000+ USER ==================== -->
-  <div id="modalArch" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-    <div class="glass-strong rounded-3xl w-full max-w-2xl max-h-[88dvh] flex flex-col shadow-2xl border border-white/15 overflow-hidden">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 shrink-0">
-        <div>
-          <h3 class="text-lg font-bold text-white">Deploy 1.000+ User (Zero-Storage Server)</h3>
-          <p class="text-xs text-slate-400">Node.js + ws • RAM-only • Lọc giới tính, gần tuổi nhất, chặn thiết bị &amp; tái kết nối</p>
-        </div>
-        <button data-close-modal="modalArch" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white">✕</button>
-      </div>
-
-      <div class="p-6 overflow-y-auto space-y-4 text-sm text-slate-300">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">server.js (Chạy 100% trên RAM)</span>
-          <button id="btnCopyServerCode" class="px-3 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 text-xs font-medium transition">📋 Copy mã nguồn</button>
-        </div>
-        <pre id="serverCodeBlock" class="p-4 rounded-2xl bg-slate-950 border border-white/10 text-xs font-mono text-slate-200 overflow-x-auto leading-relaxed"><code>// Cài đặt: npm init -y && npm i ws
-// Chạy: node server.js (Deploy miễn phí lên Render / Railway / Fly.io)
-const { WebSocketServer } = require('ws');
-const PORT = process.env.PORT || 8080;
-const wss = new WebSocketServer({ port: PORT });
-
-const queue = new Set();       // Hàng đợi tìm bạn (chỉ trên RAM)
-const rooms = new Map();       // roomId -> Set&lt;ws&gt; (hỗ trợ F5 / đóng mở lại web)
-
-function fitsPref(gender, pref) {
-  return pref === 'Bất kỳ' || pref === gender;
-}
-
-function isCompatible(a, b) {
-  if (a.deviceId === b.deviceId) return false;
-  if (a.blocked.has(b.deviceId) || b.blocked.has(a.deviceId)) return false;
-  return fitsPref(a.profile.gender, b.profile.pref) && fitsPref(b.profile.gender, a.profile.pref);
-}
-
-function tryMatch(ws) {
-  let best = null;
-  let minDiff = Infinity;
-  for (const cand of queue) {
-    if (cand === ws || cand.readyState !== 1) continue;
-    if (!isCompatible(ws, cand)) continue;
-    const diff = Math.abs(ws.profile.age - cand.profile.age);
-    if (diff < minDiff) { minDiff = diff; best = cand; }
-  }
-  if (best) {
-    queue.delete(best);
-    queue.delete(ws);
-    const roomId = `r_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-    ws.roomId = best.roomId = roomId;
-    rooms.set(roomId, new Set([ws, best]));
-    ws.send(JSON.stringify({ type: 'matched', roomId, initiator: true, partner: best.profile, partnerDeviceId: best.deviceId }));
-    best.send(JSON.stringify({ type: 'matched', roomId, initiator: false, partner: ws.profile, partnerDeviceId: ws.deviceId }));
-  } else {
-    queue.add(ws);
-  }
-}
-
-function relayToRoom(ws, data) {
-  const peers = rooms.get(ws.roomId);
-  if (!peers) return;
-  for (const p of peers) {
-    if (p !== ws && p.readyState === 1) p.send(JSON.stringify(data));
-  }
-}
-
-wss.on('connection', (ws) => {
-  ws.isAlive = true;
-  ws.on('pong', () => (ws.isAlive = true));
-
-  ws.on('message', (raw) => {
-    let msg; try { msg = JSON.parse(raw); } catch { return; }
-
-    if (msg.type === 'find') {
-      ws.deviceId = String(msg.deviceId || '');
-      ws.profile = msg.profile || { nickname: 'Ẩn danh', age: 20, gender: 'Nam', pref: 'Bất kỳ', bio: '' };
-      ws.blocked = new Set(Array.isArray(msg.blocked) ? msg.blocked : []);
-      tryMatch(ws);
-    } else if (msg.type === 'rejoin' && msg.roomId) {
-      ws.roomId = msg.roomId;
-      if (!rooms.has(ws.roomId)) rooms.set(ws.roomId, new Set());
-      rooms.get(ws.roomId).add(ws);
-      relayToRoom(ws, { type: 'peer-online' });
-    } else if (msg.type === 'signal' && ws.roomId) {
-      relayToRoom(ws, { type: 'signal', payload: msg.payload });
-    } else if (msg.type === 'leave' && ws.roomId) {
-      relayToRoom(ws, { type: 'peer-left' });
-      rooms.delete(ws.roomId);
-      ws.roomId = null;
-    }
-  });
-
-  ws.on('close', () => {
-    queue.delete(ws);
-    if (ws.roomId && rooms.has(ws.roomId)) {
-      rooms.get(ws.roomId).delete(ws);
-      relayToRoom(ws, { type: 'peer-offline' });
-      if (rooms.get(ws.roomId).size === 0) rooms.delete(ws.roomId);
-    }
-  });
-});
-
-setInterval(() => {
-  const stats = JSON.stringify({ type: 'stats', online: wss.clients.size });
-  wss.clients.forEach((ws) => {
-    if (!ws.isAlive) return ws.terminate();
-    ws.isAlive = false; ws.ping();
-    if (ws.readyState === 1) ws.send(stats);
-  });
-}, 15000);
-
-console.log(`ZeroChat Signaling Server running on port ${PORT}`);</code></pre>
       </div>
     </div>
   </div>
@@ -675,19 +672,19 @@ console.log(`ZeroChat Signaling Server running on port ${PORT}`);</code></pre>
       'use strict';
 
       /* =========================================================================
-         1. INDEXEDDB WRAPPER (LƯU TIN NHẮN, ẢNH, GHI ÂM & DEVICE ID CỤC BỘ)
+         1. INDEXEDDB WRAPPER (LƯU TIN NHẮN GHÉP ĐÔI, KÊNH THẾ GIỚI, DM & KV)
       ========================================================================= */
       const DB = {
         db: null,
         open() {
           return new Promise((resolve, reject) => {
-            const req = indexedDB.open('ZeroChatP2P_DB_v2', 1);
+            const req = indexedDB.open('ZeroChatP2P_DB_v3', 1);
             req.onupgradeneeded = (e) => {
               const db = e.target.result;
               if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
               if (!db.objectStoreNames.contains('messages')) {
                 const store = db.createObjectStore('messages', { keyPath: 'id' });
-                store.createIndex('by_room', 'roomId', { unique: false });
+                store.createIndex('by_channel', 'channel', { unique: false });
               }
             };
             req.onsuccess = () => { this.db = req.result; resolve(this.db); };
@@ -721,47 +718,53 @@ console.log(`ZeroChat Signaling Server running on port ${PORT}`);</code></pre>
             tx.onerror = () => res();
           });
         },
-        async getMessagesByRoom(roomId) {
+        async getMessages(channel, limit = 0) {
           if (!this.db) return [];
           return new Promise((res) => {
             const tx = this.db.transaction('messages', 'readonly');
-            const idx = tx.objectStore('messages').index('by_room');
-            const req = idx.getAll(roomId);
+            const idx = tx.objectStore('messages').index('by_channel');
+            const req = idx.getAll(channel);
             req.onsuccess = () => {
-              const list = req.result || [];
+              let list = req.result || [];
               list.sort((a, b) => a.ts - b.ts);
+              if (limit > 0 && list.length > limit) list = list.slice(-limit);
               res(list);
             };
             req.onerror = () => res([]);
           });
         },
-        async clearRoomMessages(roomId) {
+        async clearChannel(channel) {
           if (!this.db) return;
           return new Promise((res) => {
             const tx = this.db.transaction('messages', 'readwrite');
             const store = tx.objectStore('messages');
-            const idx = store.index('by_room');
-            const req = idx.getAllKeys(roomId);
+            const idx = store.index('by_channel');
+            const req = idx.getAllKeys(channel);
             req.onsuccess = () => {
               (req.result || []).forEach((k) => store.delete(k));
               res();
             };
             req.onerror = () => res();
           });
+        },
+        async trimWorldMessages(maxKeep = 100) {
+          const all = await this.getMessages('world');
+          if (all.length <= maxKeep || !this.db) return;
+          const toDel = all.slice(0, all.length - maxKeep);
+          const tx = this.db.transaction('messages', 'readwrite');
+          const store = tx.objectStore('messages');
+          toDel.forEach((m) => store.delete(m.id));
         }
       };
 
       /* =========================================================================
          2. CẤU HÌNH & TRẠNG THÁI ỨNG DỤNG
       ========================================================================= */
-      const EMOJI_CATS = {
-        smileys: ['😀','😂','🤣','😊','🥰','😍','😎','🤔','😅','😭','😡','🥺','😴','🤯','🥳','😇','🤭','😏'],
-        gestures: ['👋','👍','👎','👏','🙏','🤝','✌️','🤞','🫶','💪','👀','🫵','🫡','🤗','🤙','👌'],
-        hearts: ['❤️','🧡','💛','💚','💙','💜','🖤','🤍','💔','🔥','✨','🎉','💯','🌙','☕','🎧','🌹','🌈']
-      };
-
-      const MQTT_BROKER_URL = 'wss://broker.emqx.io:8084/mqtt';
-      const MQTT_PREFIX = 'zerochat_p2p_v2_vn';
+      const BROKERS = [
+        'wss://broker.emqx.io:8084/mqtt',
+        'wss://broker.hivemq.com:8884/mqtt',
+      ];
+      const TOPIC_PREFIX = 'zerochat_p2p_v3_vn';
       const RTC_CONFIG = {
         iceServers: [
           { urls: 'stun:stun.l.google.com:19302' },
@@ -769,46 +772,67 @@ console.log(`ZeroChat Signaling Server running on port ${PORT}`);</code></pre>
         ]
       };
 
+      const EMOJI_CATS = {
+        smileys: ['😀','😂','🤣','😊','🥰','😍','😎','🤔','😅','😭','😡','🥺','😴','🤯','🥳','😇','🤭','😏'],
+        feelings: ['👍','👎','👏','🙏','🤝','✌️','🤞','🫶','💪','👀','🫡','🤗','🤙','👌','🤦','🤷'],
+        hearts: ['❤️','🧡','💛','💚','💙','💜','🖤','🤍','💔','💕','💞','💓','💗','💖','💘','💝'],
+        activities: ['⚽','🏀','🎮','🎧','🎸','🎬','🎤','✈️','🏖️','☕','🧋','🍜','🎂','🎉','🎊','🎁'],
+        symbols: ['🔥','✨','💯','⭐','🌙','☀️','🌈','🌹','🍀','⚡','💫','💬','🎵','📸','🚀','💎']
+      };
+
       const state = {
         deviceId: '',
-        tabDeviceId: '', // Dùng cho chế độ Test 2 Tab để giả lập 2 thiết bị trên cùng máy
-        profile: null, // { nickname, age, gender, pref, bio }
-        blockedDevices: [], // [{ deviceId, nickname, age, gender, blockedAt }]
-        customWsUrl: '',
+        profile: null, // { nickname, age, gender, pref, bio, avatar }
+        blockedDevices: [], // [{ deviceId, nickname, age, gender, avatar, blockedAt }]
+        following: {}, // deviceId -> { deviceId, profile, ts }
+        followers: {}, // deviceId -> { deviceId, profile, ts }
+        dmConversations: {}, // peerDeviceId -> { peerDeviceId, profile, lastMsg, lastTs, unread }
         soundEnabled: true,
-        mode: 'online', // 'online' | 'local' | 'sim'
 
-        // Phiên chat hiện tại (lưu cục bộ)
-        activeSession: null, // { roomId, mode, partner, partnerDeviceId, initiator, ended }
+        // Điều hướng hiện tại
+        currentTab: 'match', // 'match' | 'world' | 'dm'
+        dmSubTab: 'chats', // 'chats' | 'following' | 'followers'
+        activeDmPeerId: null,
+
+        // Phiên ghép đôi 1-1
+        activeSession: null, // { roomId, partner, partnerDeviceId, initiator, ended }
         partnerOnline: false,
-        transport: 'none', // 'p2p' | 'mqtt-relay' | 'ws-relay' | 'local' | 'sim'
+        matchTransport: 'mqtt-relay', // 'p2p' | 'mqtt-relay'
         isSearching: false,
+        searchStartTs: 0,
+        candidates: new Map(),
+        pendingMatchOutbox: [],
 
-        // Hàng đợi ghép đôi & tin nhắn chờ
-        candidates: new Map(), // peerDeviceId -> { profile, ts }
-        pendingOutbox: [], // Tin nhắn gửi khi đối phương tạm offline
-        chunkBuffers: new Map(), // msgId -> { total, parts: [] }
-
-        // Tài nguyên kết nối
+        // Mạng MQTT & WebRTC
+        brokerIdx: 0,
         mqttClient: null,
-        wsClient: null,
+        mqttConnected: false,
         pc: null,
         dc: null,
-        bc: null,
-        timers: new Set(),
-        onlinePeers: new Map(),
+        onlineUsers: new Map(), // deviceId -> { profile, ts }
+        chunkBuffers: new Map(), // msgId -> { total, parts, received }
 
-        // Ghi âm
+        // Trạng thái Modal xác nhận
+        pendingConfirmExitAction: null,
+        pendingConfirmBlockTarget: null,
+        viewingUserProfile: null,
+
+        // Temp Avatar khi chọn ảnh
+        tempObAvatar: '',
+        tempSetAvatar: '',
+
+        // Ghi âm Mic
         mediaRecorder: null,
         audioChunks: [],
         recordStartTs: 0,
         recordTimerInterval: null,
         recordCancelled: false,
 
-        // UX
-        typingHideTimer: null,
+        // Timers
+        searchTimers: [],
+        matchTypingTimer: null,
+        dmTypingTimer: null,
         lastTypingSent: 0,
-        simMsgCount: 0,
       };
 
       /* =========================================================================
@@ -816,61 +840,96 @@ console.log(`ZeroChat Signaling Server running on port ${PORT}`);</code></pre>
       ========================================================================= */
       const $ = (id) => document.getElementById(id);
       const els = {
-        screenOnboarding: $('screenOnboarding'),
-        screenLobby: $('screenLobby'),
-        screenSearching: $('screenSearching'),
-        screenChat: $('screenChat'),
+        mainNav: $('mainNav'),
+        netBadgeDot: $('netBadgeDot'),
         onlineCountText: $('onlineCountText'),
+        btnHeaderProfile: $('btnHeaderProfile'),
+        headerMyAvatar: $('headerMyAvatar'),
+        headerMyName: $('headerMyName'),
+        dmUnreadBadge: $('dmUnreadBadge'),
         // Onboarding
+        screenOnboarding: $('screenOnboarding'),
         onboardingForm: $('onboardingForm'),
+        obAvatarInput: $('obAvatarInput'),
+        obAvatarPreview: $('obAvatarPreview'),
+        btnObPickAvatar: $('btnObPickAvatar'),
+        btnObRemoveAvatar: $('btnObRemoveAvatar'),
         obNickname: $('obNickname'),
         obAge: $('obAge'),
         obBio: $('obBio'),
-        // Lobby
+        // Tabs
+        tabMatch: $('tabMatch'),
+        tabWorld: $('tabWorld'),
+        tabDM: $('tabDM'),
+        // Match views
+        matchLobbyView: $('matchLobbyView'),
+        matchSearchView: $('matchSearchView'),
+        matchChatView: $('matchChatView'),
         lobbyAvatar: $('lobbyAvatar'),
         lobbyNickname: $('lobbyNickname'),
         lobbyAgeGender: $('lobbyAgeGender'),
         lobbyPref: $('lobbyPref'),
         lobbyBio: $('lobbyBio'),
-        btnEditProfileQuick: $('btnEditProfileQuick'),
-        modeHint: $('modeHint'),
-        btnStartMatch: $('btnStartMatch'),
-        // Searching
-        searchingTitle: $('searchingTitle'),
         searchingFilterText: $('searchingFilterText'),
-        btnCancelSearch: $('btnCancelSearch'),
-        btnSwitchToSim: $('btnSwitchToSim'),
-        // Chat
         partnerHeaderAvatar: $('partnerHeaderAvatar'),
         partnerHeaderName: $('partnerHeaderName'),
         partnerHeaderMeta: $('partnerHeaderMeta'),
         connStatusDot: $('connStatusDot'),
         connStatusText: $('connStatusText'),
-        btnBlockPartner: $('btnBlockPartner'),
-        btnExitChat: $('btnExitChat'),
-        messagesContainer: $('messagesContainer'),
+        matchMessagesContainer: $('matchMessagesContainer'),
         partnerLeftBanner: $('partnerLeftBanner'),
-        btnReturnLobbyAfterLeft: $('btnReturnLobbyAfterLeft'),
-        typingIndicator: $('typingIndicator'),
+        matchTypingIndicator: $('matchTypingIndicator'),
+        matchComposerMount: $('matchComposerMount'),
+        // World
+        worldMessagesContainer: $('worldMessagesContainer'),
+        worldComposerMount: $('worldComposerMount'),
+        worldOnlineSidebar: $('worldOnlineSidebar'),
+        worldOnlineSidebarCount: $('worldOnlineSidebarCount'),
+        worldOnlineBtnCount: $('worldOnlineBtnCount'),
+        worldOnlineList: $('worldOnlineList'),
+        // DM
+        dmListPane: $('dmListPane'),
+        dmChatPane: $('dmChatPane'),
+        dmListContainer: $('dmListContainer'),
+        dmEmptyState: $('dmEmptyState'),
+        dmActiveChatWrap: $('dmActiveChatWrap'),
+        dmHeaderAvatar: $('dmHeaderAvatar'),
+        dmHeaderName: $('dmHeaderName'),
+        dmHeaderMeta: $('dmHeaderMeta'),
+        dmHeaderStatus: $('dmHeaderStatus'),
+        dmMessagesContainer: $('dmMessagesContainer'),
+        dmTypingIndicator: $('dmTypingIndicator'),
+        dmComposerMount: $('dmComposerMount'),
+        // Shared Composer
+        sharedComposer: $('sharedComposer'),
         emojiPicker: $('emojiPicker'),
         emojiGrid: $('emojiGrid'),
-        btnToggleEmoji: $('btnToggleEmoji'),
-        imageFileInput: $('imageFileInput'),
-        btnPickImage: $('btnPickImage'),
-        btnStartRecord: $('btnStartRecord'),
         recordingBar: $('recordingBar'),
         recordingTimer: $('recordingTimer'),
-        btnCancelRecord: $('btnCancelRecord'),
-        btnSendRecord: $('btnSendRecord'),
         chatForm: $('chatForm'),
         chatInput: $('chatInput'),
+        imageFileInput: $('imageFileInput'),
         // Modals
+        modalUserProfile: $('modalUserProfile'),
+        upAvatar: $('upAvatar'),
+        upNickname: $('upNickname'),
+        upAgeGender: $('upAgeGender'),
+        upMutualBadge: $('upMutualBadge'),
+        upBio: $('upBio'),
+        upActions: $('upActions'),
+        btnUpFollow: $('btnUpFollow'),
+        btnUpMessage: $('btnUpMessage'),
+        btnUpBlock: $('btnUpBlock'),
         modalConfirmExit: $('modalConfirmExit'),
         btnConfirmExitYes: $('btnConfirmExitYes'),
         modalConfirmBlock: $('modalConfirmBlock'),
         btnConfirmBlockYes: $('btnConfirmBlockYes'),
         modalSettings: $('modalSettings'),
         settingsProfileForm: $('settingsProfileForm'),
+        setAvatarInput: $('setAvatarInput'),
+        setAvatarPreview: $('setAvatarPreview'),
+        btnSetPickAvatar: $('btnSetPickAvatar'),
+        btnSetRemoveAvatar: $('btnSetRemoveAvatar'),
         setNickname: $('setNickname'),
         setAge: $('setAge'),
         setGender: $('setGender'),
@@ -878,19 +937,15 @@ console.log(`ZeroChat Signaling Server running on port ${PORT}`);</code></pre>
         setBio: $('setBio'),
         blockedListContainer: $('blockedListContainer'),
         btnSettingsSoundToggle: $('btnSettingsSoundToggle'),
-        inputCustomWsUrl: $('inputCustomWsUrl'),
-        btnSaveWsUrl: $('btnSaveWsUrl'),
+        settingsNetStatus: $('settingsNetStatus'),
         displayDeviceId: $('displayDeviceId'),
-        modalArch: $('modalArch'),
-        btnCopyServerCode: $('btnCopyServerCode'),
-        serverCodeBlock: $('serverCodeBlock'),
         modalLightbox: $('modalLightbox'),
         lightboxImg: $('lightboxImg'),
         toastContainer: $('toastContainer'),
       };
 
       /* =========================================================================
-         4. TIỆN ÍCH CƠ BẢN (ÂM THANH, TOAST, TIMER, DEVICE ID)
+         4. TIỆN ÍCH (AVATAR, ÂM THANH, TOAST, THỜI GIAN)
       ========================================================================= */
       let audioCtx = null;
       function playSound(type) {
@@ -905,9 +960,8 @@ console.log(`ZeroChat Signaling Server running on port ${PORT}`);</code></pre>
           const now = audioCtx.currentTime;
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          if (type === 'match') {
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          if (type === 'match' || type === 'follow') {
             osc.type = 'sine';
             osc.frequency.setValueAtTime(523.25, now);
             osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
@@ -917,7 +971,7 @@ console.log(`ZeroChat Signaling Server running on port ${PORT}`);</code></pre>
           } else if (type === 'message') {
             osc.type = 'triangle';
             osc.frequency.setValueAtTime(660, now);
-            gain.gain.setValueAtTime(0.05, now);
+            gain.gain.setValueAtTime(0.045, now);
             gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
             osc.start(now); osc.stop(now + 0.13);
           } else if (type === 'leave') {
@@ -946,34 +1000,68 @@ console.log(`ZeroChat Signaling Server running on port ${PORT}`);</code></pre>
           el.style.opacity = '0';
           el.style.transition = 'opacity 0.25s ease';
           setTimeout(() => el.remove(), 260);
-        }, 2500);
-      }
-
-      function addTimer(id) { state.timers.add(id); return id; }
-      function clearAllTimers() {
-        state.timers.forEach((id) => { clearTimeout(id); clearInterval(id); });
-        state.timers.clear();
-        if (state.typingHideTimer) { clearTimeout(state.typingHideTimer); state.typingHideTimer = null; }
+        }, 2600);
       }
 
       function formatTime(ts) {
         return new Date(ts || Date.now()).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
       }
-
+      function formatDateShort(ts) {
+        return new Date(ts || Date.now()).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      }
       function formatDuration(sec) {
         const s = Math.max(0, Math.floor(sec));
-        const m = Math.floor(s / 60);
-        return `${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
       }
-
       function getInitial(name) {
         return (name || '?').trim().charAt(0).toUpperCase();
       }
 
-      function getEffectiveDeviceId(mode = state.mode) {
-        return mode === 'local' ? state.tabDeviceId : state.deviceId;
+      function renderAvatarInto(el, profile) {
+        if (!el) return;
+        el.innerHTML = '';
+        if (profile && profile.avatar) {
+          const img = document.createElement('img');
+          img.src = profile.avatar;
+          img.alt = profile.nickname || 'Avatar';
+          img.className = 'w-full h-full object-cover';
+          el.appendChild(img);
+        } else {
+          el.textContent = getInitial(profile?.nickname);
+        }
       }
 
+      // Cắt vuông chính giữa (center-crop) và nén 128x128 JPEG ~0.72
+      function processAvatarFile(file, callback) {
+        if (!file || !file.type.startsWith('image/')) {
+          showToast('Vui lòng chọn tệp hình ảnh hợp lệ.', 'warn');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const size = 128;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+            callback(dataUrl);
+          };
+          img.onerror = () => showToast('Không thể đọc ảnh này.', 'error');
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      /* =========================================================================
+         5. LƯU TRỮ CỤC BỘ (DEVICE ID, HỒ SƠ, CHẶN, THEO DÕI, DM, PHIÊN GHÉP ĐÔI)
+      ========================================================================= */
       async function initDeviceId() {
         let id = localStorage.getItem('zc_device_id') || (await DB.getKV('deviceId'));
         if (!id) {
@@ -985,49 +1073,50 @@ console.log(`ZeroChat Signaling Server running on port ${PORT}`);</code></pre>
         state.deviceId = id;
         localStorage.setItem('zc_device_id', id);
         await DB.setKV('deviceId', id);
-
-        let tabId = sessionStorage.getItem('zc_tab_device_id');
-        if (!tabId) {
-          tabId = 'tab_' + Math.random().toString(36).slice(2, 10);
-          sessionStorage.setItem('zc_tab_device_id', tabId);
-        }
-        state.tabDeviceId = tabId;
         els.displayDeviceId.textContent = id;
       }
 
-      /* =========================================================================
-         5. LƯU TRỮ CỤC BỘ (HỒ SƠ, DANH SÁCH CHẶN, PHIÊN CHAT)
-      ========================================================================= */
       async function loadLocalData() {
-        try {
-          const p = localStorage.getItem('zc_profile');
-          if (p) state.profile = JSON.parse(p);
-        } catch (_) {}
-
+        try { const p = localStorage.getItem('zc_profile'); if (p) state.profile = JSON.parse(p); } catch (_) {}
         try {
           const b = localStorage.getItem('zc_blocked') || JSON.stringify((await DB.getKV('blockedDevices')) || []);
           state.blockedDevices = JSON.parse(b) || [];
         } catch (_) { state.blockedDevices = []; }
-
-        state.customWsUrl = localStorage.getItem('zc_ws_url') || '';
-        state.soundEnabled = localStorage.getItem('zc_sound') !== '0';
-
+        try { state.following = (await DB.getKV('following')) || {}; } catch (_) { state.following = {}; }
+        try { state.followers = (await DB.getKV('followers')) || {}; } catch (_) { state.followers = {}; }
+        try { state.dmConversations = (await DB.getKV('dmConversations')) || {}; } catch (_) { state.dmConversations = {}; }
         try {
           const sess = localStorage.getItem('zc_active_session') || JSON.stringify(await DB.getKV('activeSession'));
           if (sess && sess !== 'null') state.activeSession = JSON.parse(sess);
         } catch (_) { state.activeSession = null; }
+        state.soundEnabled = localStorage.getItem('zc_sound') !== '0';
       }
 
       function saveProfile(profile) {
         state.profile = profile;
         localStorage.setItem('zc_profile', JSON.stringify(profile));
-        renderLobbyProfile();
+        renderMyProfileUI();
+        broadcastPresence();
+        // Đồng bộ hồ sơ mới cho đối phương đang ghép đôi
+        if (state.activeSession && !state.activeSession.ended) {
+          sendMatchPacket({ type: 'profile-update', profile });
+        }
       }
 
       async function saveBlockedDevices() {
         localStorage.setItem('zc_blocked', JSON.stringify(state.blockedDevices));
         await DB.setKV('blockedDevices', state.blockedDevices);
         renderBlockedList();
+        renderWorldOnlineList();
+        renderDmList();
+      }
+
+      async function saveSocialData() {
+        await DB.setKV('following', state.following);
+        await DB.setKV('followers', state.followers);
+        await DB.setKV('dmConversations', state.dmConversations);
+        updateDmUnreadBadge();
+        renderDmList();
       }
 
       async function saveActiveSession(session) {
@@ -1046,161 +1135,888 @@ console.log(`ZeroChat Signaling Server running on port ${PORT}`);</code></pre>
       }
 
       /* =========================================================================
-         6. ĐIỀU HƯỚNG MÀN HÌNH & CẬP NHẬT UI
+         6. ĐIỀU HƯỚNG 3 TAB & GẮN THANH SOẠN THẢO DÙNG CHUNG
       ========================================================================= */
-      function switchScreen(name) {
-        els.screenOnboarding.classList.toggle('hidden', name !== 'onboarding');
-        els.screenLobby.classList.toggle('hidden', name !== 'lobby');
-        els.screenSearching.classList.toggle('hidden', name !== 'searching');
-        els.screenChat.classList.toggle('hidden', name !== 'chat');
-        if (name === 'chat') setTimeout(() => els.chatInput.focus(), 80);
-      }
-
-      function renderLobbyProfile() {
+      function renderMyProfileUI() {
         if (!state.profile) return;
-        els.lobbyAvatar.textContent = getInitial(state.profile.nickname);
+        renderAvatarInto(els.headerMyAvatar, state.profile);
+        els.headerMyName.textContent = state.profile.nickname;
+        renderAvatarInto(els.lobbyAvatar, state.profile);
         els.lobbyNickname.textContent = state.profile.nickname;
         els.lobbyAgeGender.textContent = `${state.profile.age} tuổi • ${state.profile.gender}`;
         els.lobbyPref.textContent = state.profile.pref;
         els.lobbyBio.textContent = state.profile.bio ? `"${state.profile.bio}"` : '"Chưa có lời giới thiệu bản thân."';
       }
 
-      function updateOnlineCountUI(customCount) {
-        if (typeof customCount === 'number') {
-          els.onlineCountText.textContent = `${customCount} trực tuyến`;
-          return;
-        }
-        if (state.mode === 'local') els.onlineCountText.textContent = 'Test 2 Tab';
-        else if (state.mode === 'sim') els.onlineCountText.textContent = 'Chế độ Giả lập';
-        else {
-          const now = Date.now();
-          for (const [id, ts] of state.onlinePeers.entries()) {
-            if (now - ts > 25000) state.onlinePeers.delete(id);
-          }
-          els.onlineCountText.textContent = `${Math.max(1, state.onlinePeers.size + 1)} trực tuyến`;
+      function mountSharedComposer() {
+        els.emojiPicker.classList.add('hidden');
+        if (state.currentTab === 'match' && state.activeSession && !state.activeSession.ended) {
+          els.matchComposerMount.appendChild(els.sharedComposer);
+          els.sharedComposer.classList.remove('hidden');
+        } else if (state.currentTab === 'world') {
+          els.worldComposerMount.appendChild(els.sharedComposer);
+          els.sharedComposer.classList.remove('hidden');
+        } else if (state.currentTab === 'dm' && state.activeDmPeerId) {
+          els.dmComposerMount.appendChild(els.sharedComposer);
+          els.sharedComposer.classList.remove('hidden');
+        } else {
+          els.sharedComposer.classList.add('hidden');
         }
       }
 
-      function updateChatConnStatus() {
+      function switchMainTab(tab) {
+        state.currentTab = tab;
+        els.tabMatch.classList.toggle('hidden', tab !== 'match');
+        els.tabWorld.classList.toggle('hidden', tab !== 'world');
+        els.tabDM.classList.toggle('hidden', tab !== 'dm');
+
+        document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+          const act = btn.dataset.nav === tab;
+          btn.className = `nav-tab-btn relative flex items-center justify-center gap-2 py-3 text-xs sm:text-sm font-semibold border-b-2 transition ${act ? 'border-indigo-400 text-indigo-300' : 'border-transparent text-slate-400 hover:text-slate-200'}`;
+        });
+
+        if (tab === 'world') {
+          els.worldMessagesContainer.scrollTop = els.worldMessagesContainer.scrollHeight;
+        } else if (tab === 'dm') {
+          renderDmList();
+        }
+        mountSharedComposer();
+      }
+
+      function switchMatchSubView(view) {
+        els.matchLobbyView.classList.toggle('hidden', view !== 'lobby');
+        els.matchSearchView.classList.toggle('hidden', view !== 'search');
+        els.matchChatView.classList.toggle('hidden', view !== 'chat');
+        mountSharedComposer();
+      }
+
+      /* =========================================================================
+         7. KẾT NỐI MQTT WSS ĐA BROKER DỰ PHÒNG + CHUNKING
+      ========================================================================= */
+      function updateNetworkUI(connected, brokerLabel = '') {
+        state.mqttConnected = connected;
+        if (connected) {
+          els.netBadgeDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
+          const count = getOnlineCount();
+          els.onlineCountText.textContent = `${count} trực tuyến`;
+          els.settingsNetStatus.textContent = `Đã kết nối (${brokerLabel})`;
+          els.settingsNetStatus.className = 'font-semibold text-emerald-300';
+        } else {
+          els.netBadgeDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping';
+          els.onlineCountText.textContent = 'Đang kết nối lại...';
+          els.settingsNetStatus.textContent = 'Đang thử kết nối lại...';
+          els.settingsNetStatus.className = 'font-semibold text-amber-300';
+        }
+      }
+
+      function getOnlineCount() {
+        const now = Date.now();
+        let cnt = 1; // bản thân
+        for (const [id, info] of state.onlineUsers.entries()) {
+          if (now - info.ts > 26000) state.onlineUsers.delete(id);
+          else if (!isDeviceBlocked(id)) cnt++;
+        }
+        return cnt;
+      }
+
+      function connectMqttNetwork() {
+        if (typeof mqtt === 'undefined') {
+          showToast('Không tải được thư viện MQTT. Vui lòng kiểm tra mạng.', 'error');
+          return;
+        }
+        if (state.mqttClient) {
+          try { state.mqttClient.end(true); } catch (_) {}
+          state.mqttClient = null;
+        }
+
+        const url = BROKERS[state.brokerIdx % BROKERS.length];
+        const brokerName = url.includes('emqx') ? 'EMQX WSS' : 'HiveMQ WSS';
+        updateNetworkUI(false);
+
+        const client = mqtt.connect(url, {
+          clientId: `zc_${state.deviceId}_${Math.random().toString(36).slice(2, 6)}`,
+          clean: true,
+          connectTimeout: 7000,
+          reconnectPeriod: 0, // Tự quản lý fallback giữa các broker
+        });
+        state.mqttClient = client;
+
+        const failTimer = setTimeout(() => {
+          if (!state.mqttConnected) {
+            state.brokerIdx++;
+            connectMqttNetwork();
+          }
+        }, 7500);
+
+        client.on('connect', () => {
+          clearTimeout(failTimer);
+          updateNetworkUI(true, brokerName);
+
+          // Subscribe các kênh cố định: Presence, World Chat, Lobby Ghép Đôi, Inbox Cá Nhân
+          const topics = [
+            `${TOPIC_PREFIX}/presence`,
+            `${TOPIC_PREFIX}/world`,
+            `${TOPIC_PREFIX}/lobby`,
+            `${TOPIC_PREFIX}/inbox/${state.deviceId}`,
+          ];
+          if (state.activeSession && !state.activeSession.ended) {
+            topics.push(`${TOPIC_PREFIX}/room/${state.activeSession.roomId}`);
+            topics.push(`${TOPIC_PREFIX}/sig/${state.activeSession.roomId}/${state.deviceId}`);
+          }
+          client.subscribe(topics, { qos: 0 });
+          broadcastPresence();
+
+          if (state.activeSession && !state.activeSession.ended) {
+            sendMatchPacket({ type: 'hello-room' });
+          }
+        });
+
+        client.on('close', () => {
+          if (state.mqttClient === client) {
+            updateNetworkUI(false);
+            setTimeout(() => {
+              if (!state.mqttConnected) {
+                state.brokerIdx++;
+                connectMqttNetwork();
+              }
+            }, 2500);
+          }
+        });
+
+        client.on('error', () => {});
+
+        client.on('message', (topic, buf) => {
+          let pkt; try { pkt = JSON.parse(buf.toString()); } catch { return; }
+          if (!pkt || pkt.from === state.deviceId) return;
+
+          // Xử lý ghép lại chunk nếu gói tin lớn
+          if (pkt.type === 'chunk') {
+            let cbuf = state.chunkBuffers.get(pkt.msgId);
+            if (!cbuf) {
+              cbuf = { total: pkt.total, parts: new Array(pkt.total), received: 0 };
+              state.chunkBuffers.set(pkt.msgId, cbuf);
+            }
+            if (cbuf.parts[pkt.idx] === undefined) {
+              cbuf.parts[pkt.idx] = pkt.data;
+              cbuf.received++;
+            }
+            if (cbuf.received === cbuf.total) {
+              state.chunkBuffers.delete(pkt.msgId);
+              try {
+                const assembled = JSON.parse(cbuf.parts.join(''));
+                routeMqttPacket(topic, assembled);
+              } catch (_) {}
+            }
+            return;
+          }
+
+          routeMqttPacket(topic, pkt);
+        });
+      }
+
+      function publishMqtt(topic, payload) {
+        if (!state.mqttClient || !state.mqttConnected) return;
+        const full = { from: state.deviceId, ...payload };
+        const str = JSON.stringify(full);
+        if (str.length > 11000 && payload.type !== 'chunk') {
+          const msgId = 'ck_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+          const chunkSize = 9500;
+          const total = Math.ceil(str.length / chunkSize);
+          for (let i = 0; i < total; i++) {
+            state.mqttClient.publish(topic, JSON.stringify({
+              from: state.deviceId, type: 'chunk', msgId, idx: i, total, data: str.slice(i * chunkSize, (i + 1) * chunkSize)
+            }), { qos: 0, retain: false });
+          }
+        } else {
+          state.mqttClient.publish(topic, str, { qos: 0, retain: false });
+        }
+      }
+
+      function broadcastPresence() {
+        if (!state.profile || !state.mqttConnected) return;
+        publishMqtt(`${TOPIC_PREFIX}/presence`, { type: 'presence', profile: state.profile });
+      }
+
+      function routeMqttPacket(topic, pkt) {
+        if (isDeviceBlocked(pkt.from)) return;
+
+        if (topic === `${TOPIC_PREFIX}/presence` && pkt.type === 'presence') {
+          state.onlineUsers.set(pkt.from, { profile: pkt.profile, ts: Date.now() });
+          updateNetworkUI(true, state.brokerIdx % 2 === 0 ? 'EMQX WSS' : 'HiveMQ WSS');
+          renderWorldOnlineList();
+        } else if (topic === `${TOPIC_PREFIX}/world` && pkt.type === 'world-msg') {
+          handleIncomingWorldMessage(pkt);
+        } else if (topic === `${TOPIC_PREFIX}/lobby` && pkt.type === 'seek') {
+          if (state.isSearching) {
+            state.candidates.set(pkt.from, { profile: pkt.profile, blocked: pkt.blocked || [], ts: Date.now() });
+          }
+        } else if (topic === `${TOPIC_PREFIX}/inbox/${state.deviceId}`) {
+          handleInboxPacket(pkt);
+        } else if (state.activeSession && topic === `${TOPIC_PREFIX}/room/${state.activeSession.roomId}`) {
+          handleIncomingMatchPacket(pkt);
+        } else if (state.activeSession && topic === `${TOPIC_PREFIX}/sig/${state.activeSession.roomId}/${state.deviceId}`) {
+          handleWebRTCSignal(pkt);
+        }
+      }
+
+      /* =========================================================================
+         8. XỬ LÝ INBOX CÁ NHÂN (MỜI GHÉP ĐÔI, THEO DÕI, TIN NHẮN RIÊNG DM)
+      ========================================================================= */
+      async function handleInboxPacket(pkt) {
+        if (pkt.type === 'match-invite' && state.isSearching) {
+          if (!isCompatiblePartner(state.profile, pkt.profile, pkt.from)) return;
+          finalizeMatch({
+            roomId: pkt.roomId,
+            partner: pkt.profile,
+            partnerDeviceId: pkt.from,
+            initiator: false,
+            ended: false,
+          });
+        } else if (pkt.type === 'follow') {
+          state.followers[pkt.from] = { deviceId: pkt.from, profile: pkt.profile, ts: Date.now() };
+          await saveSocialData();
+          playSound('follow');
+          showToast(`${pkt.profile.nickname} vừa theo dõi bạn!`, 'success');
+        } else if (pkt.type === 'unfollow') {
+          delete state.followers[pkt.from];
+          await saveSocialData();
+        } else if (pkt.type === 'dm-typing') {
+          if (state.currentTab === 'dm' && state.activeDmPeerId === pkt.from) {
+            showDmTyping(true);
+          }
+        } else if (pkt.type === 'dm-msg') {
+          await handleIncomingDmMessage(pkt);
+        }
+      }
+
+      /* =========================================================================
+         9. TAB 1: THUẬT TOÁN GHÉP ĐÔI 1-1 & WEBRTC P2P + RELAY
+      ========================================================================= */
+      function fitsPref(gender, pref) {
+        return pref === 'Bất kỳ' || pref === gender;
+      }
+
+      function isCompatiblePartner(myProfile, otherProfile, otherDeviceId, otherBlocked = []) {
+        if (!otherProfile || !otherDeviceId || otherDeviceId === state.deviceId) return false;
+        if (isDeviceBlocked(otherDeviceId)) return false;
+        if (Array.isArray(otherBlocked) && otherBlocked.includes(state.deviceId)) return false;
+        return fitsPref(myProfile.gender, otherProfile.pref) && fitsPref(otherProfile.gender, myProfile.pref);
+      }
+
+      function pickClosestAgeCandidate() {
+        const now = Date.now();
+        const waitedSec = (now - state.searchStartTs) / 1000;
+        // Mở rộng dần khoảng cách tuổi theo thời gian chờ: 3 -> 8 -> 15 -> không giới hạn
+        const maxAgeDiff = waitedSec < 5 ? 3 : waitedSec < 12 ? 8 : waitedSec < 20 ? 15 : 99;
+        let bestId = null;
+        let minDiff = Infinity;
+
+        for (const [id, info] of state.candidates.entries()) {
+          if (now - info.ts > 8000) { state.candidates.delete(id); continue; }
+          if (!isCompatiblePartner(state.profile, info.profile, id, info.blocked)) continue;
+          const diff = Math.abs(state.profile.age - info.profile.age);
+          if (diff <= maxAgeDiff && diff < minDiff) {
+            minDiff = diff;
+            bestId = id;
+          }
+        }
+        return bestId ? { id: bestId, ...state.candidates.get(bestId) } : null;
+      }
+
+      function clearSearchTimers() {
+        state.searchTimers.forEach((t) => { clearTimeout(t); clearInterval(t); });
+        state.searchTimers = [];
+      }
+
+      function startMatchSearch() {
+        if (!state.mqttConnected) {
+          showToast('Đang kết nối mạng, vui lòng thử lại sau vài giây...', 'warn');
+          return;
+        }
+        clearSearchTimers();
+        state.isSearching = true;
+        state.searchStartTs = Date.now();
+        state.candidates.clear();
+        els.searchingFilterText.textContent = `Đang tìm ${state.profile.pref} • Ưu tiên gần ${state.profile.age} tuổi nhất...`;
+        switchMatchSubView('search');
+
+        const blockedIds = state.blockedDevices.map((b) => b.deviceId);
+        const broadcastSeek = () => {
+          if (!state.isSearching) return;
+          publishMqtt(`${TOPIC_PREFIX}/lobby`, {
+            type: 'seek',
+            profile: state.profile,
+            blocked: blockedIds,
+          });
+        };
+        broadcastSeek();
+        state.searchTimers.push(setInterval(broadcastSeek, 2000));
+
+        // Bắt đầu quét ứng viên sau 1.2s
+        state.searchTimers.push(setTimeout(() => {
+          const tryPick = () => {
+            if (!state.isSearching) return;
+            const best = pickClosestAgeCandidate();
+            if (best && state.deviceId < best.id) {
+              const roomId = `r_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+              publishMqtt(`${TOPIC_PREFIX}/inbox/${best.id}`, {
+                type: 'match-invite',
+                roomId,
+                profile: state.profile,
+              });
+              finalizeMatch({
+                roomId,
+                partner: best.profile,
+                partnerDeviceId: best.id,
+                initiator: true,
+                ended: false,
+              });
+            }
+          };
+          tryPick();
+          state.searchTimers.push(setInterval(tryPick, 1500));
+        }, 1200));
+      }
+
+      function cancelMatchSearch() {
+        state.isSearching = false;
+        clearSearchTimers();
+        state.candidates.clear();
+        switchMatchSubView('lobby');
+      }
+
+      function closeWebRTC() {
+        if (state.dc) { try { state.dc.close(); } catch (_) {} state.dc = null; }
+        if (state.pc) { try { state.pc.close(); } catch (_) {} state.pc = null; }
+      }
+
+      async function setupWebRTCForMatch(session) {
+        closeWebRTC();
+        try {
+          const pc = new RTCPeerConnection(RTC_CONFIG);
+          state.pc = pc;
+          const sendSig = (sig) => publishMqtt(`${TOPIC_PREFIX}/sig/${session.roomId}/${session.partnerDeviceId}`, sig);
+          pc.onicecandidate = (e) => { if (e.candidate) sendSig({ type: 'ice', candidate: e.candidate }); };
+
+          const bindDC = (dc) => {
+            state.dc = dc;
+            dc.onopen = () => {
+              state.matchTransport = 'p2p';
+              state.partnerOnline = true;
+              updateMatchConnStatus();
+              flushMatchOutbox();
+            };
+            dc.onmessage = (ev) => { try { handleIncomingMatchPacket(JSON.parse(ev.data)); } catch (_) {} };
+            dc.onclose = () => {
+              state.matchTransport = 'mqtt-relay';
+              updateMatchConnStatus();
+            };
+          };
+
+          if (session.initiator) {
+            bindDC(pc.createDataChannel('zerochat'));
+            const offer = await pc.createOffer();
+            await pc.setLocalDescription(offer);
+            sendSig({ type: 'offer', sdp: offer });
+          } else {
+            pc.ondatachannel = (ev) => bindDC(ev.channel);
+          }
+        } catch (_) {}
+      }
+
+      async function handleWebRTCSignal(msg) {
+        if (!state.pc || !state.activeSession) return;
+        const sendSig = (sig) => publishMqtt(`${TOPIC_PREFIX}/sig/${state.activeSession.roomId}/${state.activeSession.partnerDeviceId}`, sig);
+        try {
+          if (msg.type === 'offer' && msg.sdp) {
+            await state.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+            const ans = await state.pc.createAnswer();
+            await state.pc.setLocalDescription(ans);
+            sendSig({ type: 'answer', sdp: ans });
+          } else if (msg.type === 'answer' && msg.sdp) {
+            await state.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+          } else if (msg.type === 'ice' && msg.candidate) {
+            await state.pc.addIceCandidate(new RTCIceCandidate(msg.candidate));
+          }
+        } catch (_) {}
+      }
+
+      function sendMatchPacket(pkt) {
+        if (!state.activeSession) return;
+        const full = { from: state.deviceId, ...pkt };
+        const str = JSON.stringify(full);
+        if (state.matchTransport === 'p2p' && state.dc && state.dc.readyState === 'open' && str.length < 12000) {
+          try { state.dc.send(str); return; } catch (_) {}
+        }
+        publishMqtt(`${TOPIC_PREFIX}/room/${state.activeSession.roomId}`, pkt);
+      }
+
+      function flushMatchOutbox() {
+        if (!state.partnerOnline || state.pendingMatchOutbox.length === 0) return;
+        const copy = [...state.pendingMatchOutbox];
+        state.pendingMatchOutbox = [];
+        copy.forEach((p) => sendMatchPacket(p));
+      }
+
+      function updateMatchConnStatus() {
         if (!state.activeSession) return;
         if (state.activeSession.ended) {
-          els.connStatusDot.className = 'absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-rose-500 border-2 border-slate-900';
+          els.connStatusDot.className = 'absolute bottom-0 right-0 w-3 h-3 rounded-full bg-rose-500 border-2 border-slate-900';
           els.connStatusText.textContent = 'Cuộc trò chuyện đã kết thúc';
           els.connStatusText.className = 'text-[11px] text-rose-300 truncate';
           return;
         }
         if (state.partnerOnline) {
-          els.connStatusDot.className = 'absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-slate-900';
-          const labelMap = { p2p: 'P2P Trực tiếp', 'mqtt-relay': 'Relay tạm thời', 'ws-relay': 'Custom WS', local: '2 Tab cục bộ', sim: 'Bot giả lập' };
-          els.connStatusText.textContent = `Đang trực tuyến • ${labelMap[state.transport] || 'Đã kết nối'}`;
+          els.connStatusDot.className = 'absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 border-2 border-slate-900';
+          els.connStatusText.textContent = state.matchTransport === 'p2p' ? 'Đang trực tuyến • P2P Trực tiếp' : 'Đang trực tuyến • Relay tạm thời';
           els.connStatusText.className = 'text-[11px] text-emerald-300 truncate';
         } else {
-          els.connStatusDot.className = 'absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-amber-400 animate-pulse border-2 border-slate-900';
+          els.connStatusDot.className = 'absolute bottom-0 right-0 w-3 h-3 rounded-full bg-amber-400 animate-pulse border-2 border-slate-900';
           els.connStatusText.textContent = 'Đang chờ đối phương mở lại web...';
           els.connStatusText.className = 'text-[11px] text-amber-300 truncate';
         }
       }
 
-      function showTyping(show) {
-        if (state.typingHideTimer) { clearTimeout(state.typingHideTimer); state.typingHideTimer = null; }
-        els.typingIndicator.classList.toggle('hidden', !show);
-        if (show) state.typingHideTimer = setTimeout(() => els.typingIndicator.classList.add('hidden'), 3500);
+      async function finalizeMatch(session, isRestored = false) {
+        state.isSearching = false;
+        clearSearchTimers();
+        await saveActiveSession(session);
+
+        renderAvatarInto(els.partnerHeaderAvatar, session.partner);
+        els.partnerHeaderName.textContent = session.partner.nickname;
+        els.partnerHeaderMeta.textContent = `${session.partner.age} • ${session.partner.gender}`;
+        els.partnerLeftBanner.classList.toggle('hidden', !session.ended);
+
+        els.matchMessagesContainer.innerHTML = '';
+        renderPartnerIntroCard(session.partner);
+        const history = await DB.getMessages(`match:${session.roomId}`);
+        history.forEach((m) => renderChatBubble(els.matchMessagesContainer, m, session.partner));
+
+        switchMatchSubView('chat');
+        state.partnerOnline = !isRestored && !session.ended;
+        updateMatchConnStatus();
+        if (!isRestored) playSound('match');
+
+        if (!session.ended && state.mqttClient && state.mqttConnected) {
+          state.mqttClient.subscribe([
+            `${TOPIC_PREFIX}/room/${session.roomId}`,
+            `${TOPIC_PREFIX}/sig/${session.roomId}/${state.deviceId}`,
+          ], { qos: 0 });
+          sendMatchPacket({ type: 'hello-room' });
+          setupWebRTCForMatch(session);
+        }
+      }
+
+      async function handleIncomingMatchPacket(pkt) {
+        if (!state.activeSession || !pkt) return;
+        if (pkt.type === 'hello-room') {
+          state.partnerOnline = true;
+          updateMatchConnStatus();
+          sendMatchPacket({ type: 'hello-ack' });
+          flushMatchOutbox();
+        } else if (pkt.type === 'hello-ack') {
+          state.partnerOnline = true;
+          updateMatchConnStatus();
+          flushMatchOutbox();
+        } else if (pkt.type === 'profile-update' && pkt.profile) {
+          state.activeSession.partner = pkt.profile;
+          await saveActiveSession(state.activeSession);
+          renderAvatarInto(els.partnerHeaderAvatar, pkt.profile);
+          els.partnerHeaderName.textContent = pkt.profile.nickname;
+          els.partnerHeaderMeta.textContent = `${pkt.profile.age} • ${pkt.profile.gender}`;
+        } else if (pkt.type === 'typing') {
+          if (state.matchTypingTimer) clearTimeout(state.matchTypingTimer);
+          els.matchTypingIndicator.classList.remove('hidden');
+          state.matchTypingTimer = setTimeout(() => els.matchTypingIndicator.classList.add('hidden'), 3200);
+        } else if (pkt.type === 'msg' && !state.activeSession.ended) {
+          els.matchTypingIndicator.classList.add('hidden');
+          const msg = {
+            id: pkt.id || ('m_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+            channel: `match:${state.activeSession.roomId}`,
+            sender: 'partner',
+            type: pkt.msgType || 'text',
+            content: pkt.content,
+            duration: pkt.duration || 0,
+            ts: pkt.ts || Date.now(),
+          };
+          await DB.saveMessage(msg);
+          renderChatBubble(els.matchMessagesContainer, msg, state.activeSession.partner);
+          playSound('message');
+        } else if (pkt.type === 'leave') {
+          state.activeSession.ended = true;
+          state.partnerOnline = false;
+          await saveActiveSession(state.activeSession);
+          closeWebRTC();
+          els.partnerLeftBanner.classList.remove('hidden');
+          updateMatchConnStatus();
+          mountSharedComposer();
+          const sysMsg = {
+            id: 'sys_' + Date.now(),
+            channel: `match:${state.activeSession.roomId}`,
+            sender: 'system',
+            type: 'system',
+            content: 'Đối phương đã thoát cuộc trò chuyện.',
+            ts: Date.now(),
+          };
+          await DB.saveMessage(sysMsg);
+          renderChatBubble(els.matchMessagesContainer, sysMsg);
+          playSound('leave');
+        }
+      }
+
+      async function exitMatchSession(notifyPartner = true) {
+        if (state.activeSession) {
+          if (notifyPartner && !state.activeSession.ended) sendMatchPacket({ type: 'leave' });
+          await DB.clearChannel(`match:${state.activeSession.roomId}`);
+        }
+        closeWebRTC();
+        await saveActiveSession(null);
+        state.pendingMatchOutbox = [];
+        switchMatchSubView('lobby');
       }
 
       /* =========================================================================
-         7. RENDER KHUNG CHAT (THẺ ĐỐI PHƯƠNG, TEXT, ẢNH, VOICE PLAYER)
+         10. TAB 2: KÊNH THẾ GIỚI (WORLD CHAT)
+      ========================================================================= */
+      async function loadWorldHistory() {
+        els.worldMessagesContainer.innerHTML = '';
+        const list = await DB.getMessages('world', 100);
+        if (list.length === 0) {
+          els.worldMessagesContainer.innerHTML = '<div class="text-center py-8 text-xs text-slate-500">Chào mừng đến Kênh Thế Giới! Hãy gửi lời chào đến mọi người nhé 🌍</div>';
+          return;
+        }
+        list.forEach((m) => {
+          if (!isDeviceBlocked(m.senderId)) renderWorldMessageItem(m);
+        });
+      }
+
+      async function handleIncomingWorldMessage(pkt) {
+        const msg = {
+          id: pkt.id || ('w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+          channel: 'world',
+          senderId: pkt.from,
+          profile: pkt.profile,
+          type: pkt.msgType || 'text',
+          content: pkt.content,
+          duration: pkt.duration || 0,
+          ts: pkt.ts || Date.now(),
+        };
+        await DB.saveMessage(msg);
+        await DB.trimWorldMessages(100);
+        if (els.worldMessagesContainer.querySelector('.text-slate-500')) els.worldMessagesContainer.innerHTML = '';
+        renderWorldMessageItem(msg);
+        if (state.currentTab === 'world') playSound('message');
+      }
+
+      function renderWorldMessageItem(msg) {
+        const isMe = msg.senderId === state.deviceId;
+        const prof = isMe ? state.profile : (msg.profile || { nickname: 'Ẩn danh', age: '?', gender: '' });
+
+        const row = document.createElement('div');
+        row.className = `flex items-start gap-2.5 msg-anim ${isMe ? 'flex-row-reverse' : ''}`;
+
+        const avBtn = document.createElement('button');
+        avBtn.type = 'button';
+        avBtn.className = 'w-9 h-9 rounded-full overflow-hidden bg-gradient-to-br from-indigo-500 to-violet-500 flex items-center justify-center text-xs font-bold text-white shrink-0 border border-white/15 hover:scale-105 transition';
+        renderAvatarInto(avBtn, prof);
+        if (!isMe) avBtn.addEventListener('click', () => openUserProfileModal(msg.senderId, prof));
+
+        const col = document.createElement('div');
+        col.className = `flex flex-col max-w-[78%] sm:max-w-[68%] ${isMe ? 'items-end' : 'items-start'}`;
+
+        const metaRow = document.createElement('div');
+        metaRow.className = `flex items-center gap-1.5 mb-1 px-1 ${isMe ? 'flex-row-reverse' : ''}`;
+
+        const nameBtn = document.createElement('button');
+        nameBtn.type = 'button';
+        nameBtn.className = 'text-xs font-semibold text-slate-200 hover:text-indigo-300 transition';
+        nameBtn.textContent = prof.nickname;
+        if (!isMe) nameBtn.addEventListener('click', () => openUserProfileModal(msg.senderId, prof));
+
+        const tag = document.createElement('span');
+        tag.className = 'px-1.5 py-0.5 rounded text-[10px] bg-white/5 text-slate-400';
+        tag.textContent = `${prof.age} • ${prof.gender}`;
+
+        const time = document.createElement('span');
+        time.className = 'text-[10px] text-slate-500';
+        time.textContent = formatTime(msg.ts);
+
+        metaRow.append(nameBtn, tag, time);
+
+        const bubble = createMediaBubble(msg, isMe);
+        col.append(metaRow, bubble);
+        row.append(avBtn, col);
+        els.worldMessagesContainer.appendChild(row);
+        els.worldMessagesContainer.scrollTop = els.worldMessagesContainer.scrollHeight;
+      }
+
+      function renderWorldOnlineList() {
+        const count = getOnlineCount();
+        els.worldOnlineSidebarCount.textContent = count;
+        els.worldOnlineBtnCount.textContent = `${count} Online`;
+        els.worldOnlineList.innerHTML = '';
+
+        // Bản thân ở đầu
+        if (state.profile) {
+          els.worldOnlineList.appendChild(createOnlineUserRow(state.deviceId, state.profile, true));
+        }
+        for (const [id, info] of state.onlineUsers.entries()) {
+          if (isDeviceBlocked(id)) continue;
+          els.worldOnlineList.appendChild(createOnlineUserRow(id, info.profile, false));
+        }
+      }
+
+      function createOnlineUserRow(deviceId, profile, isMe) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full flex items-center gap-2.5 p-2 rounded-xl hover:bg-white/10 transition text-left';
+        const av = document.createElement('div');
+        av.className = 'w-8 h-8 rounded-full overflow-hidden bg-gradient-to-br from-indigo-500 to-emerald-400 flex items-center justify-center text-xs font-bold text-white shrink-0 border border-white/15';
+        renderAvatarInto(av, profile);
+
+        const info = document.createElement('div');
+        info.className = 'min-w-0 flex-1';
+        info.innerHTML = `<div class="text-xs font-semibold text-white truncate"></div><div class="text-[10px] text-slate-400 truncate"></div>`;
+        info.querySelector('.text-xs').textContent = profile.nickname + (isMe ? ' (Bạn)' : '');
+        info.querySelector('.text-\\[10px\\]').textContent = `${profile.age} tuổi • ${profile.gender}`;
+
+        btn.append(av, info);
+        if (!isMe) btn.addEventListener('click', () => {
+          els.worldOnlineSidebar.classList.add('hidden');
+          openUserProfileModal(deviceId, profile);
+        });
+        return btn;
+      }
+
+      /* =========================================================================
+         11. TAB 3: TIN NHẮN RIÊNG (DM) & THEO DÕI
+      ========================================================================= */
+      function updateDmUnreadBadge() {
+        let total = 0;
+        Object.values(state.dmConversations).forEach((c) => {
+          if (!isDeviceBlocked(c.peerDeviceId)) total += (c.unread || 0);
+        });
+        els.dmUnreadBadge.textContent = total > 99 ? '99+' : total;
+        els.dmUnreadBadge.classList.toggle('hidden', total === 0);
+      }
+
+      function renderDmList() {
+        els.dmListContainer.innerHTML = '';
+        if (state.dmSubTab === 'chats') {
+          const list = Object.values(state.dmConversations)
+            .filter((c) => !isDeviceBlocked(c.peerDeviceId))
+            .sort((a, b) => (b.lastTs || 0) - (a.lastTs || 0));
+          if (list.length === 0) {
+            els.dmListContainer.innerHTML = '<div class="text-center py-8 text-xs text-slate-500">Chưa có cuộc trò chuyện riêng nào.</div>';
+            return;
+          }
+          list.forEach((c) => {
+            const active = state.activeDmPeerId === c.peerDeviceId;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `w-full flex items-center gap-3 p-2.5 rounded-2xl transition text-left ${active ? 'bg-indigo-500/20 border border-indigo-400/35' : 'hover:bg-white/5 border border-transparent'}`;
+
+            const av = document.createElement('div');
+            av.className = 'w-10 h-10 rounded-full overflow-hidden bg-gradient-to-br from-indigo-500 to-violet-500 flex items-center justify-center text-sm font-bold text-white shrink-0';
+            renderAvatarInto(av, c.profile);
+
+            const body = document.createElement('div');
+            body.className = 'min-w-0 flex-1';
+            body.innerHTML = `
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-white truncate"></span>
+                <span class="text-[10px] text-slate-500 shrink-0"></span>
+              </div>
+              <div class="flex items-center justify-between gap-2 mt-0.5">
+                <span class="text-[11px] text-slate-400 truncate"></span>
+                <span class="dm-badge hidden min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center shrink-0"></span>
+              </div>
+            `;
+            body.querySelector('.font-bold').textContent = c.profile.nickname;
+            body.querySelector('.text-slate-500').textContent = c.lastTs ? formatTime(c.lastTs) : '';
+            body.querySelector('.text-slate-400').textContent = c.lastMsg || 'Bắt đầu trò chuyện...';
+            if (c.unread > 0) {
+              const b = body.querySelector('.dm-badge');
+              b.textContent = c.unread;
+              b.classList.remove('hidden');
+            }
+
+            btn.append(av, body);
+            btn.addEventListener('click', () => openDmConversation(c.peerDeviceId, c.profile));
+            els.dmListContainer.appendChild(btn);
+          });
+        } else {
+          const map = state.dmSubTab === 'following' ? state.following : state.followers;
+          const list = Object.values(map).filter((u) => !isDeviceBlocked(u.deviceId));
+          if (list.length === 0) {
+            els.dmListContainer.innerHTML = `<div class="text-center py-8 text-xs text-slate-500">${state.dmSubTab === 'following' ? 'Bạn chưa theo dõi ai.' : 'Chưa có ai theo dõi bạn.'}</div>`;
+            return;
+          }
+          list.forEach((u) => {
+            const mutual = Boolean(state.following[u.deviceId] && state.followers[u.deviceId]);
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-white/5 border border-white/5';
+
+            const left = document.createElement('button');
+            left.type = 'button';
+            left.className = 'flex items-center gap-2.5 min-w-0 flex-1 text-left';
+            const av = document.createElement('div');
+            av.className = 'w-9 h-9 rounded-full overflow-hidden bg-gradient-to-br from-indigo-500 to-emerald-400 flex items-center justify-center text-xs font-bold text-white shrink-0';
+            renderAvatarInto(av, u.profile);
+            const txt = document.createElement('div');
+            txt.className = 'min-w-0';
+            txt.innerHTML = `<div class="text-xs font-bold text-white truncate"></div><div class="text-[10px] text-slate-400 truncate"></div>`;
+            txt.querySelector('.font-bold').textContent = u.profile.nickname;
+            txt.querySelector('.text-slate-400').textContent = mutual ? '🤝 Đã theo dõi nhau' : `${u.profile.age} • ${u.profile.gender}`;
+            left.append(av, txt);
+            left.addEventListener('click', () => openUserProfileModal(u.deviceId, u.profile));
+
+            const msgBtn = document.createElement('button');
+            msgBtn.type = 'button';
+            msgBtn.className = 'px-2.5 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 text-[11px] font-semibold shrink-0';
+            msgBtn.textContent = 'Nhắn tin';
+            msgBtn.addEventListener('click', () => openDmConversation(u.deviceId, u.profile));
+
+            row.append(left, msgBtn);
+            els.dmListContainer.appendChild(row);
+          });
+        }
+      }
+
+      async function openDmConversation(peerDeviceId, profile) {
+        state.activeDmPeerId = peerDeviceId;
+        if (!state.dmConversations[peerDeviceId]) {
+          state.dmConversations[peerDeviceId] = { peerDeviceId, profile, lastMsg: '', lastTs: Date.now(), unread: 0 };
+        } else {
+          state.dmConversations[peerDeviceId].profile = profile;
+          state.dmConversations[peerDeviceId].unread = 0;
+        }
+        await saveSocialData();
+
+        // Mobile: ẩn list, hiện chat pane
+        els.dmListPane.classList.add('hidden', 'md:flex');
+        els.dmChatPane.classList.remove('hidden');
+        els.dmChatPane.classList.add('flex');
+        els.dmEmptyState.classList.add('hidden');
+        els.dmActiveChatWrap.classList.remove('hidden');
+
+        renderAvatarInto(els.dmHeaderAvatar, profile);
+        els.dmHeaderName.textContent = profile.nickname;
+        els.dmHeaderMeta.textContent = `${profile.age} • ${profile.gender}`;
+        const isOnline = state.onlineUsers.has(peerDeviceId);
+        els.dmHeaderStatus.textContent = isOnline ? 'Đang trực tuyến' : 'Tin nhắn riêng tư (Lưu cục bộ)';
+
+        els.dmMessagesContainer.innerHTML = '';
+        const history = await DB.getMessages(`dm:${peerDeviceId}`);
+        history.forEach((m) => renderChatBubble(els.dmMessagesContainer, m, profile));
+
+        if (state.currentTab !== 'dm') switchMainTab('dm');
+        else mountSharedComposer();
+      }
+
+      async function handleIncomingDmMessage(pkt) {
+        const peerId = pkt.from;
+        const msg = {
+          id: pkt.id || ('dm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+          channel: `dm:${peerId}`,
+          sender: 'partner',
+          type: pkt.msgType || 'text',
+          content: pkt.content,
+          duration: pkt.duration || 0,
+          ts: pkt.ts || Date.now(),
+        };
+        await DB.saveMessage(msg);
+
+        const preview = msg.type === 'image' ? '📷 Đã gửi một ảnh' : msg.type === 'audio' ? '🎙️ Tin nhắn thoại' : msg.content;
+        const isViewingThis = state.currentTab === 'dm' && state.activeDmPeerId === peerId;
+
+        const existing = state.dmConversations[peerId] || { peerDeviceId: peerId, profile: pkt.profile, unread: 0 };
+        existing.profile = pkt.profile || existing.profile;
+        existing.lastMsg = preview;
+        existing.lastTs = msg.ts;
+        if (!isViewingThis) existing.unread = (existing.unread || 0) + 1;
+        state.dmConversations[peerId] = existing;
+        await saveSocialData();
+
+        if (isViewingThis) {
+          els.dmTypingIndicator.classList.add('hidden');
+          renderChatBubble(els.dmMessagesContainer, msg, existing.profile);
+        } else {
+          showToast(`Tin nhắn mới từ ${existing.profile.nickname}`, 'info');
+        }
+        playSound('message');
+      }
+
+      function showDmTyping(show) {
+        if (state.dmTypingTimer) clearTimeout(state.dmTypingTimer);
+        els.dmTypingIndicator.classList.toggle('hidden', !show);
+        if (show) state.dmTypingTimer = setTimeout(() => els.dmTypingIndicator.classList.add('hidden'), 3200);
+      }
+
+      /* =========================================================================
+         12. RENDER BONG BÓNG CHAT (TEXT, ẢNH, GHI ÂM VOICE)
       ========================================================================= */
       function renderPartnerIntroCard(partner) {
         const card = document.createElement('div');
         card.className = 'max-w-md mx-auto my-2 p-4 rounded-2xl bg-gradient-to-br from-indigo-500/15 via-slate-900/80 to-emerald-500/10 border border-white/10 text-center space-y-2 msg-anim';
-        card.innerHTML = `
-          <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-violet-500 to-indigo-500 flex items-center justify-center text-lg font-bold text-white shadow-md">${getInitial(partner.nickname)}</div>
-          <div>
-            <div class="text-sm font-bold text-white"></div>
-            <div class="text-xs text-indigo-300 font-medium"></div>
-          </div>
-          <p class="text-xs text-slate-300 italic bg-black/25 rounded-xl p-2.5 border border-white/5"></p>
-        `;
-        card.querySelector('.text-sm').textContent = partner.nickname;
-        card.querySelector('.text-indigo-300').textContent = `${partner.age} tuổi • ${partner.gender}`;
-        card.querySelector('p').textContent = partner.bio ? `"${partner.bio}"` : '"Xin chào! Rất vui được làm quen với bạn."';
-        els.messagesContainer.appendChild(card);
+        const av = document.createElement('div');
+        av.className = 'w-14 h-14 mx-auto rounded-full overflow-hidden bg-gradient-to-br from-violet-500 to-indigo-500 flex items-center justify-center text-lg font-bold text-white shadow-md border border-white/20';
+        renderAvatarInto(av, partner);
+        const info = document.createElement('div');
+        info.innerHTML = `<div class="text-sm font-bold text-white"></div><div class="text-xs text-indigo-300 font-medium"></div>`;
+        info.querySelector('.text-sm').textContent = partner.nickname;
+        info.querySelector('.text-indigo-300').textContent = `${partner.age} tuổi • ${partner.gender}`;
+        const bio = document.createElement('p');
+        bio.className = 'text-xs text-slate-300 italic bg-black/25 rounded-xl p-2.5 border border-white/5';
+        bio.textContent = partner.bio ? `"${partner.bio}"` : '"Xin chào! Rất vui được làm quen với bạn."';
+        card.append(av, info, bio);
+        els.matchMessagesContainer.appendChild(card);
       }
 
       function createVoicePlayerElement(dataUrl, durationSec, isMe) {
         const wrap = document.createElement('div');
-        wrap.className = 'flex items-center gap-2.5 min-w-[200px] sm:min-w-[230px]';
-
+        wrap.className = 'flex items-center gap-2.5 min-w-[190px] sm:min-w-[220px]';
         const audio = new Audio(dataUrl);
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition active:scale-90 ${isMe ? 'bg-white/20 hover:bg-white/30 text-white' : 'bg-indigo-500/30 hover:bg-indigo-500/40 text-indigo-200'}`;
-        btn.innerHTML = '▶';
+        btn.textContent = '▶';
 
         const barWrap = document.createElement('div');
         barWrap.className = 'flex-1 flex flex-col gap-1';
         const track = document.createElement('div');
-        track.className = 'w-full h-1.5 rounded-full bg-black/30 overflow-hidden cursor-pointer';
+        track.className = 'w-full h-1.5 rounded-full bg-black/30 overflow-hidden';
         const fill = document.createElement('div');
         fill.className = `h-full w-0 rounded-full transition-all duration-100 ${isMe ? 'bg-white' : 'bg-indigo-400'}`;
         track.appendChild(fill);
-
         const timeEl = document.createElement('span');
         timeEl.className = 'text-[10px] opacity-80 font-mono';
         timeEl.textContent = formatDuration(durationSec || 0);
 
-        barWrap.appendChild(track);
-        barWrap.appendChild(timeEl);
-        wrap.appendChild(btn);
-        wrap.appendChild(barWrap);
+        barWrap.append(track, timeEl);
+        wrap.append(btn, barWrap);
 
         btn.addEventListener('click', () => {
-          if (audio.paused) {
-            audio.play().catch(() => {});
-            btn.innerHTML = '❚❚';
-          } else {
-            audio.pause();
-            btn.innerHTML = '▶';
-          }
+          if (audio.paused) { audio.play().catch(() => {}); btn.textContent = '❚❚'; }
+          else { audio.pause(); btn.textContent = '▶'; }
         });
-
         audio.addEventListener('timeupdate', () => {
           const total = audio.duration && isFinite(audio.duration) ? audio.duration : (durationSec || 1);
-          const pct = Math.min(100, (audio.currentTime / total) * 100);
-          fill.style.width = pct + '%';
+          fill.style.width = Math.min(100, (audio.currentTime / total) * 100) + '%';
           timeEl.textContent = formatDuration(audio.currentTime);
         });
-
         audio.addEventListener('ended', () => {
-          btn.innerHTML = '▶';
-          fill.style.width = '0%';
+          btn.textContent = '▶'; fill.style.width = '0%';
           timeEl.textContent = formatDuration(durationSec || audio.duration || 0);
         });
-
         return wrap;
       }
 
-      function renderMessageItem(msg) {
-        if (msg.type === 'system') {
-          const wrap = document.createElement('div');
-          wrap.className = 'flex justify-center msg-anim';
-          const pill = document.createElement('span');
-          pill.className = 'px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] text-slate-400 text-center';
-          pill.textContent = msg.content;
-          wrap.appendChild(pill);
-          els.messagesContainer.appendChild(wrap);
-          els.messagesContainer.scrollTop = els.messagesContainer.scrollHeight;
-          return;
-        }
-
-        const isMe = msg.sender === 'me';
-        const row = document.createElement('div');
-        row.className = `flex flex-col ${isMe ? 'items-end' : 'items-start'} msg-anim`;
-
+      function createMediaBubble(msg, isMe) {
         const bubble = document.createElement('div');
         bubble.className = isMe
-          ? 'max-w-[82%] sm:max-w-[70%] px-3.5 py-2.5 rounded-2xl rounded-br-sm bg-gradient-to-br from-indigo-500 to-violet-600 text-white text-sm leading-relaxed shadow-md shadow-indigo-500/15 break-words'
-          : 'max-w-[82%] sm:max-w-[70%] px-3.5 py-2.5 rounded-2xl rounded-bl-sm bg-white/10 border border-white/10 text-slate-100 text-sm leading-relaxed break-words';
+          ? 'px-3.5 py-2.5 rounded-2xl rounded-br-sm bg-gradient-to-br from-indigo-500 to-violet-600 text-white text-sm leading-relaxed shadow-md shadow-indigo-500/15 break-words'
+          : 'px-3.5 py-2.5 rounded-2xl rounded-bl-sm bg-white/10 border border-white/10 text-slate-100 text-sm leading-relaxed break-words';
 
         if (msg.type === 'text') {
           bubble.textContent = msg.content;
@@ -1208,7 +2024,7 @@ console.log(`ZeroChat Signaling Server running on port ${PORT}`);</code></pre>
           bubble.classList.add('p-1.5');
           const img = document.createElement('img');
           img.src = msg.content;
-          img.alt = 'Ảnh gửi trong chat';
+          img.alt = 'Ảnh';
           img.className = 'max-w-full max-h-64 rounded-xl cursor-zoom-in object-cover';
           img.addEventListener('click', () => {
             els.lightboxImg.src = msg.content;
@@ -1218,603 +2034,74 @@ console.log(`ZeroChat Signaling Server running on port ${PORT}`);</code></pre>
         } else if (msg.type === 'audio') {
           bubble.appendChild(createVoicePlayerElement(msg.content, msg.duration, isMe));
         }
+        return bubble;
+      }
 
+      function renderChatBubble(container, msg, partnerProfile) {
+        if (msg.type === 'system') {
+          const wrap = document.createElement('div');
+          wrap.className = 'flex justify-center msg-anim';
+          const pill = document.createElement('span');
+          pill.className = 'px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] text-slate-400 text-center';
+          pill.textContent = msg.content;
+          wrap.appendChild(pill);
+          container.appendChild(wrap);
+          container.scrollTop = container.scrollHeight;
+          return;
+        }
+
+        const isMe = msg.sender === 'me';
+        const row = document.createElement('div');
+        row.className = `flex flex-col ${isMe ? 'items-end' : 'items-start'} msg-anim`;
+        const bubble = createMediaBubble(msg, isMe);
+        bubble.classList.add('max-w-[82%]', 'sm:max-w-[70%]');
         const meta = document.createElement('span');
         meta.className = 'text-[10px] text-slate-500 mt-1 px-1';
-        meta.textContent = `${isMe ? 'Bạn' : (state.activeSession?.partner?.nickname || 'Đối phương')} • ${formatTime(msg.ts)}`;
-
-        row.appendChild(bubble);
-        row.appendChild(meta);
-        els.messagesContainer.appendChild(row);
-        els.messagesContainer.scrollTop = els.messagesContainer.scrollHeight;
-      }
-
-      async function openChatSessionUI(session, isRestored = false) {
-        els.partnerHeaderAvatar.textContent = getInitial(session.partner.nickname);
-        els.partnerHeaderName.textContent = session.partner.nickname;
-        els.partnerHeaderMeta.textContent = `${session.partner.age} • ${session.partner.gender}`;
-        els.messagesContainer.innerHTML = '';
-        els.emojiPicker.classList.add('hidden');
-        els.partnerLeftBanner.classList.toggle('hidden', !session.ended);
-        els.chatForm.classList.toggle('hidden', !!session.ended);
-
-        renderPartnerIntroCard(session.partner);
-
-        const history = await DB.getMessagesByRoom(session.roomId);
-        history.forEach(renderMessageItem);
-
-        switchScreen('chat');
-        updateChatConnStatus();
-        if (!isRestored) playSound('match');
+        meta.textContent = `${isMe ? 'Bạn' : (partnerProfile?.nickname || 'Đối phương')} • ${formatTime(msg.ts)}`;
+        row.append(bubble, meta);
+        container.appendChild(row);
+        container.scrollTop = container.scrollHeight;
       }
 
       /* =========================================================================
-         8. THUẬT TOÁN GHÉP ĐÔI (GIỚI TÍNH 2 CHIỀU + CHẶN + GẦN TUỔI NHẤT)
+         13. GỬI TIN NHẮN ĐA PHƯƠNG TIỆN (CHO CẢ 3 TAB)
       ========================================================================= */
-      function fitsPref(gender, pref) {
-        return pref === 'Bất kỳ' || pref === gender;
-      }
+      async function sendActiveChatMessage(msgType, content, duration = 0) {
+        const ts = Date.now();
+        const id = 'm_' + ts + '_' + Math.random().toString(36).slice(2, 6);
 
-      function isCompatiblePartner(myProfile, otherProfile, otherDeviceId, otherBlockedList = []) {
-        const myDevId = getEffectiveDeviceId();
-        if (!otherProfile || !otherDeviceId || otherDeviceId === myDevId) return false;
-        if (isDeviceBlocked(otherDeviceId)) return false;
-        if (Array.isArray(otherBlockedList) && otherBlockedList.includes(myDevId)) return false;
-        return fitsPref(myProfile.gender, otherProfile.pref) && fitsPref(otherProfile.gender, myProfile.pref);
-      }
-
-      function pickClosestAgeCandidate() {
-        const now = Date.now();
-        let bestId = null;
-        let minDiff = Infinity;
-        for (const [id, info] of state.candidates.entries()) {
-          if (now - info.ts > 8000) { state.candidates.delete(id); continue; }
-          if (!isCompatiblePartner(state.profile, info.profile, id, info.blocked)) continue;
-          const diff = Math.abs(state.profile.age - info.profile.age);
-          if (diff < minDiff) { minDiff = diff; bestId = id; }
-        }
-        return bestId ? { id: bestId, ...state.candidates.get(bestId) } : null;
-      }
-
-      /* =========================================================================
-         9. DỌN DẸP KẾT NỐI & CHIA NHỎ GÓI TIN (CHUNKING CHO ẢNH / GHI ÂM)
-      ========================================================================= */
-      function cleanupConnectionsOnly() {
-        clearAllTimers();
-        if (state.dc) { try { state.dc.onopen = state.dc.onmessage = state.dc.onclose = null; state.dc.close(); } catch (_) {} state.dc = null; }
-        if (state.pc) { try { state.pc.onicecandidate = state.pc.ondatachannel = state.pc.onconnectionstatechange = null; state.pc.close(); } catch (_) {} state.pc = null; }
-        if (state.mqttClient) { try { state.mqttClient.end(true); } catch (_) {} state.mqttClient = null; }
-        if (state.wsClient) { try { state.wsClient.onclose = null; state.wsClient.close(); } catch (_) {} state.wsClient = null; }
-        if (state.bc) { try { state.bc.close(); } catch (_) {} state.bc = null; }
-        state.isSearching = false;
-        state.partnerOnline = false;
-        state.candidates.clear();
-        state.chunkBuffers.clear();
-        showTyping(false);
-      }
-
-      function sendRawPacket(packet) {
-        const myDevId = getEffectiveDeviceId(state.activeSession?.mode || state.mode);
-        const full = { from: myDevId, ...packet };
-        const str = JSON.stringify(full);
-
-        // Nếu gói tin lớn (> 12KB, như ảnh/audio), tự động chia nhỏ thành chunks
-        if (str.length > 12000 && packet.type !== 'chunk') {
-          const msgId = 'ck_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-          const chunkSize = 10000;
-          const total = Math.ceil(str.length / chunkSize);
-          for (let i = 0; i < total; i++) {
-            sendRawPacket({ type: 'chunk', msgId, idx: i, total, data: str.slice(i * chunkSize, (i + 1) * chunkSize) });
-          }
-          return;
-        }
-
-        try {
-          if (state.transport === 'p2p' && state.dc && state.dc.readyState === 'open') {
-            state.dc.send(str);
-          } else if (state.transport === 'mqtt-relay' && state.mqttClient && state.activeSession) {
-            state.mqttClient.publish(`${MQTT_PREFIX}/room/${state.activeSession.roomId}`, str, { qos: 0, retain: false });
-          } else if (state.transport === 'ws-relay' && state.wsClient && state.wsClient.readyState === 1) {
-            state.wsClient.send(JSON.stringify({ type: 'signal', payload: full }));
-          } else if (state.transport === 'local' && state.bc && state.activeSession) {
-            state.bc.postMessage({ roomId: state.activeSession.roomId, ...full });
-          }
-        } catch (_) {}
-      }
-
-      function flushPendingOutbox() {
-        if (!state.partnerOnline || state.pendingOutbox.length === 0) return;
-        const copy = [...state.pendingOutbox];
-        state.pendingOutbox = [];
-        copy.forEach((pkt) => sendRawPacket(pkt));
-      }
-
-      async function handleIncomingPacket(pkt) {
-        if (!pkt || !pkt.type) return;
-        const myDevId = getEffectiveDeviceId(state.activeSession?.mode || state.mode);
-        if (pkt.from && pkt.from === myDevId) return;
-
-        // Xử lý ghép lại chunk
-        if (pkt.type === 'chunk') {
-          let buf = state.chunkBuffers.get(pkt.msgId);
-          if (!buf) {
-            buf = { total: pkt.total, parts: new Array(pkt.total), received: 0 };
-            state.chunkBuffers.set(pkt.msgId, buf);
-          }
-          if (buf.parts[pkt.idx] === undefined) {
-            buf.parts[pkt.idx] = pkt.data;
-            buf.received++;
-          }
-          if (buf.received === buf.total) {
-            state.chunkBuffers.delete(pkt.msgId);
-            try { handleIncomingPacket(JSON.parse(buf.parts.join(''))); } catch (_) {}
-          }
-          return;
-        }
-
-        if (pkt.type === 'hello-room') {
-          state.partnerOnline = true;
-          updateChatConnStatus();
-          sendRawPacket({ type: 'hello-ack' });
-          flushPendingOutbox();
-        } else if (pkt.type === 'hello-ack') {
-          state.partnerOnline = true;
-          updateChatConnStatus();
-          flushPendingOutbox();
-        } else if (pkt.type === 'typing') {
-          showTyping(true);
-        } else if (pkt.type === 'msg' && state.activeSession && !state.activeSession.ended) {
-          showTyping(false);
-          const msg = {
-            id: pkt.id || ('m_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
-            roomId: state.activeSession.roomId,
-            sender: 'partner',
-            type: pkt.msgType || 'text',
-            content: pkt.content,
-            duration: pkt.duration || 0,
-            ts: pkt.ts || Date.now(),
-          };
+        if (state.currentTab === 'match' && state.activeSession && !state.activeSession.ended) {
+          const msg = { id, channel: `match:${state.activeSession.roomId}`, sender: 'me', type: msgType, content, duration, ts };
           await DB.saveMessage(msg);
-          renderMessageItem(msg);
-          playSound('message');
-        } else if (pkt.type === 'leave') {
-          await handlePartnerLeftSession();
-        }
-      }
+          renderChatBubble(els.matchMessagesContainer, msg, state.activeSession.partner);
+          const pkt = { type: 'msg', id, msgType, content, duration, ts };
+          if (state.partnerOnline) sendMatchPacket(pkt);
+          else {
+            state.pendingMatchOutbox.push(pkt);
+            showToast('Đối phương tạm ẩn — Tin nhắn sẽ tự gửi khi họ mở lại web', 'info');
+          }
+        } else if (state.currentTab === 'world') {
+          const msg = { id, channel: 'world', senderId: state.deviceId, profile: state.profile, type: msgType, content, duration, ts };
+          await DB.saveMessage(msg);
+          await DB.trimWorldMessages(100);
+          if (els.worldMessagesContainer.querySelector('.text-slate-500')) els.worldMessagesContainer.innerHTML = '';
+          renderWorldMessageItem(msg);
+          publishMqtt(`${TOPIC_PREFIX}/world`, { type: 'world-msg', id, profile: state.profile, msgType, content, duration, ts });
+        } else if (state.currentTab === 'dm' && state.activeDmPeerId) {
+          const peerId = state.activeDmPeerId;
+          const conv = state.dmConversations[peerId];
+          const msg = { id, channel: `dm:${peerId}`, sender: 'me', type: msgType, content, duration, ts };
+          await DB.saveMessage(msg);
+          renderChatBubble(els.dmMessagesContainer, msg, conv?.profile);
 
-      async function handlePartnerLeftSession() {
-        if (!state.activeSession || state.activeSession.ended) return;
-        state.activeSession.ended = true;
-        state.partnerOnline = false;
-        await saveActiveSession(state.activeSession);
-        showTyping(false);
-        els.partnerLeftBanner.classList.remove('hidden');
-        els.chatForm.classList.add('hidden');
-        els.emojiPicker.classList.add('hidden');
-        updateChatConnStatus();
-        const sysMsg = {
-          id: 'sys_' + Date.now(),
-          roomId: state.activeSession.roomId,
-          sender: 'system',
-          type: 'system',
-          content: 'Đối phương đã thoát cuộc trò chuyện.',
-          ts: Date.now(),
-        };
-        await DB.saveMessage(sysMsg);
-        renderMessageItem(sysMsg);
-        playSound('leave');
-      }
-
-      /* =========================================================================
-         10. CHẾ ĐỘ ONLINE (MQTT WSS + WEBRTC P2P + REJOIN PHÒNG CŨ)
-      ========================================================================= */
-      function connectMqttRoomAndWebRTC(session, isRejoin = false) {
-        if (typeof mqtt === 'undefined') return;
-        const myDevId = getEffectiveDeviceId('online');
-        const roomTopic = `${MQTT_PREFIX}/room/${session.roomId}`;
-        const sigTopic = `${MQTT_PREFIX}/sig/${session.roomId}/${myDevId}`;
-
-        const client = state.mqttClient || mqtt.connect(MQTT_BROKER_URL, {
-          clientId: `zc_${myDevId}_${Math.random().toString(36).slice(2, 5)}`,
-          clean: true,
-          connectTimeout: 8000,
-          reconnectPeriod: 3000,
-        });
-        state.mqttClient = client;
-
-        const onReady = () => {
-          client.subscribe([roomTopic, sigTopic], { qos: 0 });
-          state.transport = 'mqtt-relay';
-          if (!isRejoin) state.partnerOnline = true;
-          updateChatConnStatus();
-          // Gửi tín hiệu kiểm tra đối phương đang online
-          sendRawPacket({ type: 'hello-room' });
-          addTimer(setInterval(() => {
-            if (state.activeSession && !state.activeSession.ended && !state.partnerOnline) {
-              sendRawPacket({ type: 'hello-room' });
-            }
-          }, 4000));
-
-          // Thử thiết lập WebRTC P2P trực tiếp
-          setupWebRTC(session.initiator, (sig) => {
-            client.publish(`${MQTT_PREFIX}/sig/${session.roomId}/${session.partnerDeviceId}`, JSON.stringify({ from: myDevId, ...sig }), { qos: 0, retain: false });
+          if (conv) {
+            conv.lastMsg = msgType === 'image' ? 'Bạn: 📷 Ảnh' : msgType === 'audio' ? 'Bạn: 🎙️ Ghi âm' : `Bạn: ${content}`;
+            conv.lastTs = ts;
+            await saveSocialData();
+          }
+          publishMqtt(`${TOPIC_PREFIX}/inbox/${peerId}`, {
+            type: 'dm-msg', id, profile: state.profile, msgType, content, duration, ts,
           });
-        };
-
-        if (client.connected) onReady();
-        else client.once('connect', onReady);
-
-        client.on('message', (topic, buf) => {
-          let msg; try { msg = JSON.parse(buf.toString()); } catch { return; }
-          if (topic === roomTopic) {
-            handleIncomingPacket(msg);
-          } else if (topic === sigTopic && msg.from !== myDevId) {
-            handleWebRTCSignal(msg, (sig) => {
-              client.publish(`${MQTT_PREFIX}/sig/${session.roomId}/${session.partnerDeviceId}`, JSON.stringify({ from: myDevId, ...sig }), { qos: 0, retain: false });
-            });
-          }
-        });
-      }
-
-      async function setupWebRTC(initiator, sendSigFn) {
-        try {
-          const pc = new RTCPeerConnection(RTC_CONFIG);
-          state.pc = pc;
-          pc.onicecandidate = (e) => { if (e.candidate) sendSigFn({ type: 'ice', candidate: e.candidate }); };
-
-          const bindDC = (dc) => {
-            state.dc = dc;
-            dc.onopen = () => {
-              state.transport = 'p2p';
-              state.partnerOnline = true;
-              updateChatConnStatus();
-              flushPendingOutbox();
-            };
-            dc.onmessage = (ev) => { try { handleIncomingPacket(JSON.parse(ev.data)); } catch (_) {} };
-            dc.onclose = () => {
-              if (state.activeSession && !state.activeSession.ended) {
-                state.transport = 'mqtt-relay';
-                updateChatConnStatus();
-              }
-            };
-          };
-
-          if (initiator) {
-            bindDC(pc.createDataChannel('zerochat'));
-            const offer = await pc.createOffer();
-            await pc.setLocalDescription(offer);
-            sendSigFn({ type: 'offer', sdp: offer });
-          } else {
-            pc.ondatachannel = (ev) => bindDC(ev.channel);
-          }
-        } catch (_) {}
-      }
-
-      async function handleWebRTCSignal(msg, sendSigFn) {
-        if (!state.pc) return;
-        try {
-          if (msg.type === 'offer' && msg.sdp) {
-            await state.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
-            const ans = await state.pc.createAnswer();
-            await state.pc.setLocalDescription(ans);
-            sendSigFn({ type: 'answer', sdp: ans });
-          } else if (msg.type === 'answer' && msg.sdp) {
-            await state.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
-          } else if (msg.type === 'ice' && msg.candidate) {
-            await state.pc.addIceCandidate(new RTCIceCandidate(msg.candidate));
-          }
-        } catch (_) {}
-      }
-
-      function startOnlineMqttSearch() {
-        if (typeof mqtt === 'undefined') {
-          showToast('Không tải được MQTT. Hãy dùng Test 2 Tab hoặc Giả lập.', 'warn');
-          switchScreen('lobby');
-          return;
-        }
-        const myDevId = getEffectiveDeviceId('online');
-        const lobbyTopic = `${MQTT_PREFIX}/lobby`;
-        const inviteTopic = `${MQTT_PREFIX}/invite/${myDevId}`;
-        const blockedIds = state.blockedDevices.map((b) => b.deviceId);
-
-        const client = mqtt.connect(MQTT_BROKER_URL, {
-          clientId: `zc_${myDevId}_${Math.random().toString(36).slice(2, 5)}`,
-          clean: true,
-          connectTimeout: 8000,
-        });
-        state.mqttClient = client;
-
-        client.on('connect', () => {
-          if (!state.isSearching) return;
-          client.subscribe([lobbyTopic, inviteTopic], { qos: 0 });
-
-          const broadcastSeek = () => {
-            if (!state.isSearching) return;
-            client.publish(lobbyTopic, JSON.stringify({
-              type: 'seek',
-              deviceId: myDevId,
-              profile: state.profile,
-              blocked: blockedIds,
-            }), { qos: 0, retain: false });
-          };
-          broadcastSeek();
-          addTimer(setInterval(broadcastSeek, 2000));
-
-          // Thu thập ứng viên trong 1.5s rồi quét chọn người gần tuổi nhất
-          addTimer(setTimeout(() => {
-            const tryPick = () => {
-              if (!state.isSearching) return;
-              const best = pickClosestAgeCandidate();
-              if (best && myDevId < best.id) {
-                const roomId = `r_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-                client.publish(`${MQTT_PREFIX}/invite/${best.id}`, JSON.stringify({
-                  type: 'match-invite',
-                  roomId,
-                  fromDeviceId: myDevId,
-                  profile: state.profile,
-                }), { qos: 0, retain: false });
-                finalizeMatch({
-                  roomId,
-                  mode: 'online',
-                  partner: best.profile,
-                  partnerDeviceId: best.id,
-                  initiator: true,
-                  ended: false,
-                });
-              }
-            };
-            tryPick();
-            addTimer(setInterval(tryPick, 1500));
-          }, 1500));
-        });
-
-        client.on('message', (topic, buf) => {
-          let msg; try { msg = JSON.parse(buf.toString()); } catch { return; }
-          if (topic === lobbyTopic && msg.type === 'seek' && msg.deviceId !== myDevId) {
-            state.onlinePeers.set(msg.deviceId, Date.now());
-            updateOnlineCountUI();
-            if (state.isSearching) {
-              state.candidates.set(msg.deviceId, { profile: msg.profile, blocked: msg.blocked || [], ts: Date.now() });
-            }
-          } else if (topic === inviteTopic && msg.type === 'match-invite' && state.isSearching) {
-            if (!isCompatiblePartner(state.profile, msg.profile, msg.fromDeviceId)) return;
-            finalizeMatch({
-              roomId: msg.roomId,
-              mode: 'online',
-              partner: msg.profile,
-              partnerDeviceId: msg.fromDeviceId,
-              initiator: false,
-              ended: false,
-            });
-          }
-        });
-      }
-
-      /* =========================================================================
-         11. CHẾ ĐỘ TEST 2 TAB (BROADCASTCHANNEL — HỖ TRỢ F5 / ĐÓNG MỞ LẠI)
-      ========================================================================= */
-      function connectLocalRoom(session, isRejoin = false) {
-        const bc = new BroadcastChannel(`zerochat_local_room_${session.roomId}`);
-        state.bc = bc;
-        state.transport = 'local';
-        if (!isRejoin) state.partnerOnline = true;
-        updateChatConnStatus();
-
-        bc.onmessage = (ev) => handleIncomingPacket(ev.data);
-        sendRawPacket({ type: 'hello-room' });
-        addTimer(setInterval(() => {
-          if (state.activeSession && !state.activeSession.ended && !state.partnerOnline) {
-            sendRawPacket({ type: 'hello-room' });
-          }
-        }, 2500));
-      }
-
-      function startLocalBroadcastSearch() {
-        if (typeof BroadcastChannel === 'undefined') {
-          showToast('Trình duyệt không hỗ trợ BroadcastChannel.', 'warn');
-          switchScreen('lobby');
-          return;
-        }
-        const myDevId = getEffectiveDeviceId('local');
-        const blockedIds = state.blockedDevices.map((b) => b.deviceId);
-        const bc = new BroadcastChannel('zerochat_local_lobby_v2');
-        state.bc = bc;
-
-        bc.onmessage = (ev) => {
-          const msg = ev.data;
-          if (!msg || msg.deviceId === myDevId) return;
-
-          if (msg.type === 'seek' && state.isSearching) {
-            if (!isCompatiblePartner(state.profile, msg.profile, msg.deviceId, msg.blocked)) return;
-            if (myDevId < msg.deviceId) {
-              const roomId = `loc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-              bc.postMessage({ type: 'match-invite', to: msg.deviceId, roomId, deviceId: myDevId, profile: state.profile });
-              bc.close();
-              state.bc = null;
-              finalizeMatch({
-                roomId,
-                mode: 'local',
-                partner: msg.profile,
-                partnerDeviceId: msg.deviceId,
-                initiator: true,
-                ended: false,
-              });
-            }
-          } else if (msg.type === 'match-invite' && msg.to === myDevId && state.isSearching) {
-            if (!isCompatiblePartner(state.profile, msg.profile, msg.deviceId)) return;
-            bc.close();
-            state.bc = null;
-            finalizeMatch({
-              roomId: msg.roomId,
-              mode: 'local',
-              partner: msg.profile,
-              partnerDeviceId: msg.deviceId,
-              initiator: false,
-              ended: false,
-            });
-          }
-        };
-
-        const seek = () => {
-          if (state.isSearching) {
-            bc.postMessage({ type: 'seek', deviceId: myDevId, profile: state.profile, blocked: blockedIds });
-          }
-        };
-        seek();
-        addTimer(setInterval(seek, 1000));
-      }
-
-      /* =========================================================================
-         12. CHẾ ĐỘ TEST GIẢ LẬP (BOT KHỚP GIỚI TÍNH & GẦN TUỔI NHẤT)
-      ========================================================================= */
-      const SIM_PROFILES = {
-        Nam: [
-          { nickname: 'Minh Khôi', bio: 'Thích nghe nhạc Indie, uống cà phê sữa đá và trò chuyện tối muộn.' },
-          { nickname: 'Gia Huy', bio: 'Dân công nghệ hay thức khuya, thích tìm người tâm sự đủ thứ trên đời.' },
-        ],
-        Nữ: [
-          { nickname: 'Hà Vy', bio: 'Mê Lofi, thích mèo và hay đi dạo ngắm phố đêm. Rất vui được làm quen!' },
-          { nickname: 'Thảo Nhi', bio: 'Hướng nội nhưng gặp đúng người là nói không ngừng nghỉ luôn 😄' },
-        ],
-        LGBT: [
-          { nickname: 'Alex', bio: 'Yêu nghệ thuật, phim ảnh và những cuộc trò chuyện chân thành, cởi mở ✨' },
-          { nickname: 'Sora', bio: 'Thích du lịch bụi, chụp ảnh film và tìm bạn hợp tần số.' },
-        ]
-      };
-
-      const SIM_REPLIES = [
-        'Chào bạn nha! Rất vui được ghép đôi với bạn hôm nay 😊',
-        'Haha nghe thú vị quá! Hôm nay của bạn thế nào?',
-        'Công nhận chat ẩn danh thế này dễ mở lòng thật sự luôn ấy ✨',
-        'Bạn thử bấm F5 hoặc đóng tab mở lại xem, cuộc trò chuyện của tụi mình vẫn còn nguyên đó!',
-        'Bạn cũng có thể thử gửi ảnh hoặc bấm nút Micro ghi âm nói chuyện với mình nha 🎙️',
-        'Chuẩn luôn! Kể thêm về sở thích của bạn đi 😄',
-      ];
-
-      function startSimSearch() {
-        state.simMsgCount = 0;
-        addTimer(setTimeout(() => {
-          if (!state.isSearching) return;
-          const targetGender = state.profile.pref === 'Bất kỳ'
-            ? ['Nam', 'Nữ', 'LGBT'][Math.floor(Math.random() * 3)]
-            : state.profile.pref;
-          const pool = SIM_PROFILES[targetGender] || SIM_PROFILES.Nữ;
-          const pick = pool[Math.floor(Math.random() * pool.length)];
-          const simAge = Math.max(13, Math.min(99, state.profile.age + Math.floor(Math.random() * 3) - 1));
-          const simDevId = 'sim_bot_' + targetGender.toLowerCase();
-
-          if (isDeviceBlocked(simDevId)) {
-            showToast('Bot giả lập này đang nằm trong danh sách chặn của bạn. Hãy bỏ chặn trong Cài đặt!', 'warn');
-            cleanupConnectionsOnly();
-            switchScreen('lobby');
-            return;
-          }
-
-          finalizeMatch({
-            roomId: 'sim_' + Date.now(),
-            mode: 'sim',
-            partner: { nickname: pick.nickname, age: simAge, gender: targetGender, pref: 'Bất kỳ', bio: pick.bio },
-            partnerDeviceId: simDevId,
-            initiator: true,
-            ended: false,
-          });
-        }, 1200));
-      }
-
-      function triggerSimReply(userText, msgType) {
-        if (!state.activeSession || state.activeSession.mode !== 'sim' || state.activeSession.ended) return;
-        addTimer(setTimeout(() => {
-          showTyping(true);
-          addTimer(setTimeout(async () => {
-            showTyping(false);
-            let reply = SIM_REPLIES[state.simMsgCount % SIM_REPLIES.length];
-            if (msgType === 'image') reply = 'Ảnh đẹp quá nha! Bấm vào ảnh là xem phóng to được luôn đó 📸';
-            else if (msgType === 'audio') reply = 'Giọng bạn nghe ấm áp ghê! Mình nghe rõ lắm luôn 🎧';
-            state.simMsgCount++;
-            const msg = {
-              id: 'sim_m_' + Date.now(),
-              roomId: state.activeSession.roomId,
-              sender: 'partner',
-              type: 'text',
-              content: reply,
-              ts: Date.now(),
-            };
-            await DB.saveMessage(msg);
-            renderMessageItem(msg);
-            playSound('message');
-          }, 1100));
-        }, 600));
-      }
-
-      /* =========================================================================
-         13. HOÀN TẤT GHÉP ĐÔI & KHÔI PHỤC PHIÊN CŨ KHI MỞ LẠI WEB
-      ========================================================================= */
-      async function finalizeMatch(session) {
-        state.isSearching = false;
-        clearAllTimers();
-        await saveActiveSession(session);
-        await openChatSessionUI(session, false);
-
-        if (session.mode === 'online') {
-          connectMqttRoomAndWebRTC(session, false);
-        } else if (session.mode === 'local') {
-          connectLocalRoom(session, false);
-        } else if (session.mode === 'sim') {
-          state.transport = 'sim';
-          state.partnerOnline = true;
-          updateChatConnStatus();
-          triggerSimReply('', 'init');
-        }
-      }
-
-      async function restoreActiveSession(session) {
-        state.mode = session.mode;
-        await openChatSessionUI(session, true);
-        if (session.ended) return;
-
-        if (session.mode === 'online') {
-          state.partnerOnline = false;
-          updateChatConnStatus();
-          connectMqttRoomAndWebRTC(session, true);
-        } else if (session.mode === 'local') {
-          state.partnerOnline = false;
-          updateChatConnStatus();
-          connectLocalRoom(session, true);
-        } else if (session.mode === 'sim') {
-          state.transport = 'sim';
-          state.partnerOnline = true;
-          updateChatConnStatus();
-        }
-      }
-
-      /* =========================================================================
-         14. GỬI TIN NHẮN (TEXT, NÉN ẢNH CANVAS, GHI ÂM MIC)
-      ========================================================================= */
-      async function sendChatMessage(msgType, content, duration = 0) {
-        if (!state.activeSession || state.activeSession.ended) return;
-        const msg = {
-          id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          roomId: state.activeSession.roomId,
-          sender: 'me',
-          type: msgType,
-          content,
-          duration,
-          ts: Date.now(),
-        };
-        await DB.saveMessage(msg);
-        renderMessageItem(msg);
-
-        if (state.activeSession.mode === 'sim') {
-          triggerSimReply(content, msgType);
-          return;
-        }
-
-        const pkt = { type: 'msg', id: msg.id, msgType, content, duration, ts: msg.ts };
-        if (state.partnerOnline) {
-          sendRawPacket(pkt);
-        } else {
-          state.pendingOutbox.push(pkt);
-          showToast('Đối phương tạm ẩn — Tin nhắn sẽ tự gửi khi họ mở lại web', 'info');
         }
       }
 
@@ -1824,17 +2111,13 @@ console.log(`ZeroChat Signaling Server running on port ${PORT}`);</code></pre>
         reader.onload = (e) => {
           const img = new Image();
           img.onload = () => {
-            const maxW = 900;
-            let w = img.width;
-            let h = img.height;
+            const maxW = 860;
+            let w = img.width, h = img.height;
             if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
             const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
-            sendChatMessage('image', dataUrl);
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            sendActiveChatMessage('image', canvas.toDataURL('image/jpeg', 0.72));
           };
           img.src = e.target.result;
         };
@@ -1864,7 +2147,7 @@ console.log(`ZeroChat Signaling Server running on port ${PORT}`);</code></pre>
             const durationSec = Math.max(1, Math.round((Date.now() - state.recordStartTs) / 1000));
             const blob = new Blob(state.audioChunks, { type: recorder.mimeType || 'audio/webm' });
             const reader = new FileReader();
-            reader.onloadend = () => sendChatMessage('audio', reader.result, durationSec);
+            reader.onloadend = () => sendActiveChatMessage('audio', reader.result, durationSec);
             reader.readAsDataURL(blob);
           };
 
@@ -1878,44 +2161,72 @@ console.log(`ZeroChat Signaling Server running on port ${PORT}`);</code></pre>
           state.recordTimerInterval = setInterval(() => {
             const sec = Math.floor((Date.now() - state.recordStartTs) / 1000);
             els.recordingTimer.textContent = formatDuration(sec);
-            if (sec >= 60) recorder.stop(); // Tối đa 60 giây
+            if (sec >= 60) recorder.stop();
           }, 500);
-        } catch (err) {
-          showToast('Không thể truy cập Micro. Vui lòng cấp quyền Micro cho trình duyệt.', 'error');
+        } catch (_) {
+          showToast('Không thể truy cập Micro. Hãy cấp quyền Micro cho trình duyệt.', 'error');
         }
       }
 
       /* =========================================================================
-         15. THOÁT PHÒNG & CHẶN THIẾT BỊ
+         14. MODAL HỒ SƠ NGƯỜI DÙNG, THEO DÕI & CHẶN
       ========================================================================= */
-      async function exitCurrentChat(notifyPartner = true) {
-        if (state.activeSession) {
-          if (notifyPartner && !state.activeSession.ended) {
-            sendRawPacket({ type: 'leave' });
-          }
-          await DB.clearRoomMessages(state.activeSession.roomId);
-        }
-        cleanupConnectionsOnly();
-        await saveActiveSession(null);
-        state.pendingOutbox = [];
-        switchScreen('lobby');
+      function openUserProfileModal(deviceId, profile) {
+        if (!deviceId || deviceId === state.deviceId) return;
+        state.viewingUserProfile = { deviceId, profile };
+        renderAvatarInto(els.upAvatar, profile);
+        els.upNickname.textContent = profile.nickname;
+        els.upAgeGender.textContent = `${profile.age} tuổi • ${profile.gender}`;
+        els.upBio.textContent = profile.bio ? `"${profile.bio}"` : '"Chưa có lời giới thiệu bản thân."';
+
+        const isFollowing = Boolean(state.following[deviceId]);
+        const isFollower = Boolean(state.followers[deviceId]);
+        els.upMutualBadge.classList.toggle('hidden', !(isFollowing && isFollower));
+        els.btnUpFollow.textContent = isFollowing ? '✓ Đang theo dõi' : '➕ Theo dõi';
+        els.btnUpFollow.className = isFollowing
+          ? 'py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-slate-200 text-xs sm:text-sm font-semibold transition'
+          : 'py-2.5 px-3 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs sm:text-sm font-semibold transition';
+
+        els.modalUserProfile.classList.remove('hidden');
       }
 
-      async function blockCurrentPartner() {
-        if (!state.activeSession) return;
-        const { partner, partnerDeviceId } = state.activeSession;
-        if (partnerDeviceId && !isDeviceBlocked(partnerDeviceId)) {
+      function requestConfirmExit(actionFn) {
+        state.pendingConfirmExitAction = actionFn;
+        els.modalConfirmExit.classList.remove('hidden');
+      }
+
+      function requestConfirmBlock(deviceId, profile) {
+        state.pendingConfirmBlockTarget = { deviceId, profile };
+        els.modalConfirmBlock.classList.remove('hidden');
+      }
+
+      async function executeBlockUser(deviceId, profile) {
+        if (!deviceId) return;
+        if (!isDeviceBlocked(deviceId)) {
           state.blockedDevices.unshift({
-            deviceId: partnerDeviceId,
-            nickname: partner.nickname,
-            age: partner.age,
-            gender: partner.gender,
+            deviceId,
+            nickname: profile?.nickname || 'Người dùng',
+            age: profile?.age || '?',
+            gender: profile?.gender || '',
+            avatar: profile?.avatar || '',
             blockedAt: Date.now(),
           });
           await saveBlockedDevices();
         }
-        showToast(`Đã chặn thiết bị của ${partner.nickname}.`, 'warn');
-        await exitCurrentChat(true);
+        // Nếu đang ghép đôi với người này -> thoát ngay
+        if (state.activeSession && state.activeSession.partnerDeviceId === deviceId) {
+          await exitMatchSession(true);
+        }
+        // Nếu đang mở DM với người này -> đóng DM
+        if (state.activeDmPeerId === deviceId) {
+          state.activeDmPeerId = null;
+          els.dmActiveChatWrap.classList.add('hidden');
+          els.dmEmptyState.classList.remove('hidden');
+          els.dmListPane.classList.remove('hidden');
+          mountSharedComposer();
+        }
+        await loadWorldHistory();
+        showToast(`Đã chặn thiết bị của ${profile?.nickname || 'người dùng'}.`, 'warn');
       }
 
       function renderBlockedList() {
@@ -1927,45 +2238,70 @@ console.log(`ZeroChat Signaling Server running on port ${PORT}`);</code></pre>
         state.blockedDevices.forEach((b) => {
           const item = document.createElement('div');
           item.className = 'flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950/60 border border-white/10';
-          item.innerHTML = `
-            <div class="min-w-0">
-              <div class="text-sm font-semibold text-white truncate"></div>
-              <div class="text-[11px] text-slate-400"></div>
-            </div>
-            <button type="button" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-emerald-500/20 hover:text-emerald-300 text-xs font-medium text-slate-200 transition shrink-0">Bỏ chặn</button>
-          `;
-          item.querySelector('.text-sm').textContent = `${b.nickname} (${b.age} • ${b.gender})`;
-          item.querySelector('.text-\\[11px\\]').textContent = `Mã thiết bị: ${b.deviceId.slice(0, 12)}...`;
-          item.querySelector('button').addEventListener('click', async () => {
+          const left = document.createElement('div');
+          left.className = 'flex items-center gap-2.5 min-w-0';
+          const av = document.createElement('div');
+          av.className = 'w-9 h-9 rounded-full overflow-hidden bg-slate-800 flex items-center justify-center text-xs font-bold text-white shrink-0';
+          renderAvatarInto(av, b);
+          const info = document.createElement('div');
+          info.className = 'min-w-0';
+          info.innerHTML = `<div class="text-xs font-semibold text-white truncate"></div><div class="text-[10px] text-slate-400 truncate"></div>`;
+          info.querySelector('.font-semibold').textContent = `${b.nickname} (${b.age} • ${b.gender})`;
+          info.querySelector('.text-slate-400').textContent = `${b.deviceId.slice(0, 10)}... • ${formatDateShort(b.blockedAt)}`;
+          left.append(av, info);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-3 py-1.5 rounded-lg bg-white/10 hover:bg-emerald-500/20 hover:text-emerald-300 text-xs font-medium text-slate-200 transition shrink-0';
+          btn.textContent = 'Bỏ chặn';
+          btn.addEventListener('click', async () => {
             state.blockedDevices = state.blockedDevices.filter((x) => x.deviceId !== b.deviceId);
             await saveBlockedDevices();
+            await loadWorldHistory();
             showToast(`Đã bỏ chặn ${b.nickname}`, 'success');
           });
+          item.append(left, btn);
           els.blockedListContainer.appendChild(item);
         });
       }
 
       /* =========================================================================
-         16. GẮN SỰ KIỆN GIAO DIỆN
+         15. GẮN SỰ KIỆN GIAO DIỆN
       ========================================================================= */
-      let obSelectedGender = 'Nam';
-      let obSelectedPref = 'Bất kỳ';
+      let obGender = 'Nam', obPref = 'Bất kỳ';
+
+      // Onboarding Avatar
+      $('obAvatarPreviewWrap').addEventListener('click', () => els.obAvatarInput.click());
+      els.btnObPickAvatar.addEventListener('click', () => els.obAvatarInput.click());
+      els.obAvatarInput.addEventListener('change', (e) => {
+        const f = e.target.files?.[0];
+        if (f) processAvatarFile(f, (dataUrl) => {
+          state.tempObAvatar = dataUrl;
+          renderAvatarInto(els.obAvatarPreview, { avatar: dataUrl });
+          els.btnObRemoveAvatar.classList.remove('hidden');
+        });
+        e.target.value = '';
+      });
+      els.btnObRemoveAvatar.addEventListener('click', () => {
+        state.tempObAvatar = '';
+        renderAvatarInto(els.obAvatarPreview, { nickname: els.obNickname.value || '?' });
+        els.btnObRemoveAvatar.classList.add('hidden');
+      });
 
       document.querySelectorAll('.ob-gender-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          obSelectedGender = btn.dataset.val;
+          obGender = btn.dataset.val;
           document.querySelectorAll('.ob-gender-btn').forEach((b) => {
-            const act = b.dataset.val === obSelectedGender;
+            const act = b.dataset.val === obGender;
             b.className = `ob-gender-btn py-2.5 rounded-xl border text-xs font-medium transition ${act ? 'bg-indigo-500/20 border-indigo-400/60 text-white' : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'}`;
           });
         });
       });
-
       document.querySelectorAll('.ob-pref-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          obSelectedPref = btn.dataset.val;
+          obPref = btn.dataset.val;
           document.querySelectorAll('.ob-pref-btn').forEach((b) => {
-            const act = b.dataset.val === obSelectedPref;
+            const act = b.dataset.val === obPref;
             b.className = `ob-pref-btn py-2.5 rounded-xl border text-xs font-medium transition ${act ? 'bg-emerald-500/20 border-emerald-400/60 text-white' : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'}`;
           });
         });
@@ -1975,89 +2311,153 @@ console.log(`ZeroChat Signaling Server running on port ${PORT}`);</code></pre>
         e.preventDefault();
         const nickname = els.obNickname.value.trim();
         const age = parseInt(els.obAge.value, 10);
-        const bio = els.obBio.value.trim();
         if (!nickname || isNaN(age) || age < 13 || age > 99) {
           showToast('Vui lòng nhập biệt danh và tuổi hợp lệ (13-99).', 'warn');
           return;
         }
-        saveProfile({ nickname, age, gender: obSelectedGender, pref: obSelectedPref, bio });
-        switchScreen('lobby');
+        saveProfile({ nickname, age, gender: obGender, pref: obPref, bio: els.obBio.value.trim(), avatar: state.tempObAvatar });
+        els.screenOnboarding.classList.add('hidden');
+        els.mainNav.classList.remove('hidden');
+        els.btnHeaderProfile.classList.remove('hidden');
+        switchMainTab('match');
+        switchMatchSubView('lobby');
+        connectMqttNetwork();
       });
 
-      // Chọn chế độ kết nối
-      document.querySelectorAll('.mode-btn').forEach((btn) => {
+      // Điều hướng 3 Tab chính
+      document.querySelectorAll('.nav-tab-btn').forEach((b) => b.addEventListener('click', () => switchMainTab(b.dataset.nav)));
+
+      // Match buttons
+      $('btnStartMatch').addEventListener('click', startMatchSearch);
+      $('btnCancelSearch').addEventListener('click', cancelMatchSearch);
+      $('btnExitChat').addEventListener('click', () => requestConfirmExit(() => exitMatchSession(true)));
+      $('btnBlockPartner').addEventListener('click', () => {
+        if (state.activeSession) requestConfirmBlock(state.activeSession.partnerDeviceId, state.activeSession.partner);
+      });
+      $('btnReturnLobbyAfterLeft').addEventListener('click', () => exitMatchSession(false));
+      $('btnViewMatchPartnerProfile').addEventListener('click', () => {
+        if (state.activeSession) openUserProfileModal(state.activeSession.partnerDeviceId, state.activeSession.partner);
+      });
+
+      // World Online Mobile Drawer
+      $('btnToggleWorldOnlineMobile').addEventListener('click', () => els.worldOnlineSidebar.classList.remove('hidden'));
+      $('btnCloseWorldOnlineMobile').addEventListener('click', () => els.worldOnlineSidebar.classList.add('hidden'));
+
+      // DM sub-tabs & actions
+      document.querySelectorAll('.dm-subtab-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          state.mode = btn.dataset.mode;
-          document.querySelectorAll('.mode-btn').forEach((b) => {
-            const act = b.dataset.mode === state.mode;
-            b.className = `mode-btn flex flex-col items-center justify-center gap-1 p-2.5 rounded-xl border text-xs font-medium transition ${act ? 'bg-indigo-500/20 border-indigo-400/60 text-white' : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'}`;
+          state.dmSubTab = btn.dataset.dmtab;
+          document.querySelectorAll('.dm-subtab-btn').forEach((b) => {
+            const act = b.dataset.dmtab === state.dmSubTab;
+            b.className = `dm-subtab-btn py-2 rounded-xl text-xs font-semibold transition ${act ? 'bg-indigo-500/25 text-indigo-200' : 'text-slate-400 hover:bg-white/5'}`;
           });
-          const hints = {
-            online: 'WebRTC P2P + MQTT Fallback',
-            local: 'Mở 2 tab cùng máy để test ghép đôi & chặn',
-            sim: 'Bot giả lập khớp giới tính & gần tuổi nhất',
-          };
-          els.modeHint.textContent = hints[state.mode];
-          updateOnlineCountUI();
+          renderDmList();
         });
       });
 
-      // Bắt đầu tìm kiếm
-      function startSearchFlow() {
-        cleanupConnectionsOnly();
-        state.isSearching = true;
-        els.searchingFilterText.textContent = `Đang tìm ${state.profile.pref} • Ưu tiên gần ${state.profile.age} tuổi...`;
-        els.searchingTitle.textContent = state.mode === 'local' ? 'Đang chờ tab thứ 2 bấm tìm...' : 'Đang tìm bạn chat phù hợp...';
-        switchScreen('searching');
-
-        if (state.mode === 'online') startOnlineMqttSearch();
-        else if (state.mode === 'local') startLocalBroadcastSearch();
-        else startSimSearch();
-      }
-
-      els.btnStartMatch.addEventListener('click', startSearchFlow);
-      els.btnCancelSearch.addEventListener('click', () => { cleanupConnectionsOnly(); switchScreen('lobby'); });
-      els.btnSwitchToSim.addEventListener('click', () => {
-        state.mode = 'sim';
-        document.querySelector('.mode-btn[data-mode="sim"]').click();
-        startSearchFlow();
+      $('btnBackToDmList').addEventListener('click', () => {
+        state.activeDmPeerId = null;
+        els.dmChatPane.classList.add('hidden');
+        els.dmListPane.classList.remove('hidden');
+        mountSharedComposer();
       });
 
-      // Nút Thoát & Nút Chặn (Bắt buộc mở Modal xác nhận)
-      els.btnExitChat.addEventListener('click', () => els.modalConfirmExit.classList.remove('hidden'));
+      $('btnViewDmPartnerProfile').addEventListener('click', () => {
+        const conv = state.dmConversations[state.activeDmPeerId];
+        if (conv) openUserProfileModal(conv.peerDeviceId, conv.profile);
+      });
+
+      $('btnBlockDmPartner').addEventListener('click', () => {
+        const conv = state.dmConversations[state.activeDmPeerId];
+        if (conv) requestConfirmBlock(conv.peerDeviceId, conv.profile);
+      });
+
+      $('btnLeaveDmChat').addEventListener('click', () => {
+        const peerId = state.activeDmPeerId;
+        if (!peerId) return;
+        requestConfirmExit(async () => {
+          await DB.clearChannel(`dm:${peerId}`);
+          delete state.dmConversations[peerId];
+          state.activeDmPeerId = null;
+          await saveSocialData();
+          els.dmActiveChatWrap.classList.add('hidden');
+          els.dmEmptyState.classList.remove('hidden');
+          els.dmListPane.classList.remove('hidden');
+          mountSharedComposer();
+          showToast('Đã xóa đoạn trò chuyện.', 'info');
+        });
+      });
+
+      // Modal Hồ Sơ Người Dùng actions
+      els.btnUpFollow.addEventListener('click', async () => {
+        if (!state.viewingUserProfile) return;
+        const { deviceId, profile } = state.viewingUserProfile;
+        if (state.following[deviceId]) {
+          delete state.following[deviceId];
+          publishMqtt(`${TOPIC_PREFIX}/inbox/${deviceId}`, { type: 'unfollow' });
+          showToast(`Đã bỏ theo dõi ${profile.nickname}`, 'info');
+        } else {
+          state.following[deviceId] = { deviceId, profile, ts: Date.now() };
+          publishMqtt(`${TOPIC_PREFIX}/inbox/${deviceId}`, { type: 'follow', profile: state.profile });
+          showToast(`Đã theo dõi ${profile.nickname}`, 'success');
+        }
+        await saveSocialData();
+        openUserProfileModal(deviceId, profile);
+      });
+
+      els.btnUpMessage.addEventListener('click', () => {
+        if (!state.viewingUserProfile) return;
+        const { deviceId, profile } = state.viewingUserProfile;
+        els.modalUserProfile.classList.add('hidden');
+        openDmConversation(deviceId, profile);
+      });
+
+      els.btnUpBlock.addEventListener('click', () => {
+        if (!state.viewingUserProfile) return;
+        const { deviceId, profile } = state.viewingUserProfile;
+        els.modalUserProfile.classList.add('hidden');
+        requestConfirmBlock(deviceId, profile);
+      });
+
+      // Xác nhận Thoát & Chặn
       els.btnConfirmExitYes.addEventListener('click', async () => {
         els.modalConfirmExit.classList.add('hidden');
-        await exitCurrentChat(true);
+        if (typeof state.pendingConfirmExitAction === 'function') {
+          await state.pendingConfirmExitAction();
+          state.pendingConfirmExitAction = null;
+        }
       });
 
-      els.btnBlockPartner.addEventListener('click', () => els.modalConfirmBlock.classList.remove('hidden'));
       els.btnConfirmBlockYes.addEventListener('click', async () => {
         els.modalConfirmBlock.classList.add('hidden');
-        await blockCurrentPartner();
+        if (state.pendingConfirmBlockTarget) {
+          const { deviceId, profile } = state.pendingConfirmBlockTarget;
+          state.pendingConfirmBlockTarget = null;
+          await executeBlockUser(deviceId, profile);
+        }
       });
 
-      els.btnReturnLobbyAfterLeft.addEventListener('click', () => exitCurrentChat(false));
-
-      // Gửi tin nhắn chữ
+      // Shared Composer Events
       els.chatForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const text = els.chatInput.value.trim();
         if (!text) return;
         els.chatInput.value = '';
         els.emojiPicker.classList.add('hidden');
-        sendChatMessage('text', text);
+        sendActiveChatMessage('text', text);
       });
 
       els.chatInput.addEventListener('input', () => {
-        if (!state.activeSession || state.activeSession.ended || state.activeSession.mode === 'sim') return;
         const now = Date.now();
-        if (now - state.lastTypingSent > 1800) {
-          state.lastTypingSent = now;
-          sendRawPacket({ type: 'typing' });
+        if (now - state.lastTypingSent < 1800) return;
+        state.lastTypingSent = now;
+        if (state.currentTab === 'match' && state.activeSession && !state.activeSession.ended) {
+          sendMatchPacket({ type: 'typing' });
+        } else if (state.currentTab === 'dm' && state.activeDmPeerId) {
+          publishMqtt(`${TOPIC_PREFIX}/inbox/${state.activeDmPeerId}`, { type: 'dm-typing' });
         }
       });
 
-      // Dán ảnh Ctrl+V
       els.chatInput.addEventListener('paste', (e) => {
         const items = e.clipboardData?.items || [];
         for (const item of items) {
@@ -2069,20 +2469,19 @@ console.log(`ZeroChat Signaling Server running on port ${PORT}`);</code></pre>
         }
       });
 
-      // Chọn ảnh & Ghi âm
-      els.btnPickImage.addEventListener('click', () => els.imageFileInput.click());
+      $('btnPickImage').addEventListener('click', () => els.imageFileInput.click());
       els.imageFileInput.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (file) compressAndSendImage(file);
+        const f = e.target.files?.[0];
+        if (f) compressAndSendImage(f);
         e.target.value = '';
       });
 
-      els.btnStartRecord.addEventListener('click', startVoiceRecording);
-      els.btnCancelRecord.addEventListener('click', () => {
+      $('btnStartRecord').addEventListener('click', startVoiceRecording);
+      $('btnCancelRecord').addEventListener('click', () => {
         state.recordCancelled = true;
         if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') state.mediaRecorder.stop();
       });
-      els.btnSendRecord.addEventListener('click', () => {
+      $('btnSendRecord').addEventListener('click', () => {
         state.recordCancelled = false;
         if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') state.mediaRecorder.stop();
       });
@@ -2102,24 +2501,26 @@ console.log(`ZeroChat Signaling Server running on port ${PORT}`);</code></pre>
       document.querySelectorAll('.emoji-tab-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           document.querySelectorAll('.emoji-tab-btn').forEach((b) => {
-            b.className = 'emoji-tab-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:bg-white/5';
+            b.className = 'emoji-tab-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:bg-white/5 shrink-0';
           });
-          btn.className = 'emoji-tab-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-500/25 text-indigo-200';
+          btn.className = 'emoji-tab-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-500/25 text-indigo-200 shrink-0';
           renderEmojiCat(btn.dataset.cat);
         });
       });
-      els.btnToggleEmoji.addEventListener('click', () => els.emojiPicker.classList.toggle('hidden'));
+      $('btnToggleEmoji').addEventListener('click', () => els.emojiPicker.classList.toggle('hidden'));
 
       // Modal Cài đặt
       function openSettingsModal(tab = 'profile') {
         if (state.profile) {
+          state.tempSetAvatar = state.profile.avatar || '';
+          renderAvatarInto(els.setAvatarPreview, state.profile);
+          els.btnSetRemoveAvatar.classList.toggle('hidden', !state.tempSetAvatar);
           els.setNickname.value = state.profile.nickname;
           els.setAge.value = state.profile.age;
           els.setGender.value = state.profile.gender;
           els.setPref.value = state.profile.pref;
           els.setBio.value = state.profile.bio || '';
         }
-        els.inputCustomWsUrl.value = state.customWsUrl;
         els.btnSettingsSoundToggle.textContent = state.soundEnabled ? 'Đang bật' : 'Đang tắt';
         renderBlockedList();
         switchSettingsTab(tab);
@@ -2138,7 +2539,24 @@ console.log(`ZeroChat Signaling Server running on port ${PORT}`);</code></pre>
 
       document.querySelectorAll('.stab-btn').forEach((b) => b.addEventListener('click', () => switchSettingsTab(b.dataset.stab)));
       $('btnOpenSettings').addEventListener('click', () => openSettingsModal('profile'));
-      els.btnEditProfileQuick.addEventListener('click', () => openSettingsModal('profile'));
+      els.btnHeaderProfile.addEventListener('click', () => openSettingsModal('profile'));
+      $('btnEditProfileQuick').addEventListener('click', () => openSettingsModal('profile'));
+
+      els.btnSetPickAvatar.addEventListener('click', () => els.setAvatarInput.click());
+      els.setAvatarInput.addEventListener('change', (e) => {
+        const f = e.target.files?.[0];
+        if (f) processAvatarFile(f, (dataUrl) => {
+          state.tempSetAvatar = dataUrl;
+          renderAvatarInto(els.setAvatarPreview, { avatar: dataUrl });
+          els.btnSetRemoveAvatar.classList.remove('hidden');
+        });
+        e.target.value = '';
+      });
+      els.btnSetRemoveAvatar.addEventListener('click', () => {
+        state.tempSetAvatar = '';
+        renderAvatarInto(els.setAvatarPreview, { nickname: els.setNickname.value || '?' });
+        els.btnSetRemoveAvatar.classList.add('hidden');
+      });
 
       els.settingsProfileForm.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -2149,11 +2567,8 @@ console.log(`ZeroChat Signaling Server running on port ${PORT}`);</code></pre>
           return;
         }
         saveProfile({
-          nickname,
-          age,
-          gender: els.setGender.value,
-          pref: els.setPref.value,
-          bio: els.setBio.value.trim(),
+          nickname, age, gender: els.setGender.value, pref: els.setPref.value,
+          bio: els.setBio.value.trim(), avatar: state.tempSetAvatar,
         });
         els.modalSettings.classList.add('hidden');
         showToast('Đã cập nhật hồ sơ!', 'success');
@@ -2165,48 +2580,41 @@ console.log(`ZeroChat Signaling Server running on port ${PORT}`);</code></pre>
         els.btnSettingsSoundToggle.textContent = state.soundEnabled ? 'Đang bật' : 'Đang tắt';
       });
 
-      els.btnSaveWsUrl.addEventListener('click', () => {
-        state.customWsUrl = els.inputCustomWsUrl.value.trim();
-        localStorage.setItem('zc_ws_url', state.customWsUrl);
-        showToast('Đã lưu cấu hình Server!', 'success');
-      });
-
-      // Modal Arch & Đóng modal chung
-      $('btnOpenArch').addEventListener('click', () => els.modalArch.classList.remove('hidden'));
+      // Đóng các modal
       document.querySelectorAll('[data-close-modal]').forEach((btn) => {
         btn.addEventListener('click', () => $(btn.dataset.closeModal).classList.add('hidden'));
       });
-      [els.modalSettings, els.modalArch, els.modalConfirmExit, els.modalConfirmBlock, els.modalLightbox].forEach((m) => {
+      [els.modalSettings, els.modalUserProfile, els.modalConfirmExit, els.modalConfirmBlock, els.modalLightbox].forEach((m) => {
         m.addEventListener('click', (e) => { if (e.target === m) m.classList.add('hidden'); });
       });
 
-      els.btnCopyServerCode.addEventListener('click', () => {
-        const ta = document.createElement('textarea');
-        ta.value = els.serverCodeBlock.innerText;
-        ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select();
-        try { document.execCommand('copy'); showToast('Đã sao chép server.js!', 'success'); } catch (_) {}
-        ta.remove();
-      });
-
       /* =========================================================================
-         17. KHỞI CHẠY ỨNG DỤNG
+         16. KHỞI CHẠY ỨNG DỤNG
       ========================================================================= */
       async function boot() {
         await DB.open();
         await initDeviceId();
         await loadLocalData();
         renderEmojiCat('smileys');
-        updateOnlineCountUI();
+        updateDmUnreadBadge();
+        await loadWorldHistory();
+
+        // Heartbeat presence mỗi 12 giây
+        setInterval(broadcastPresence, 12000);
 
         if (!state.profile) {
-          switchScreen('onboarding');
+          els.screenOnboarding.classList.remove('hidden');
         } else {
-          renderLobbyProfile();
+          renderMyProfileUI();
+          els.mainNav.classList.remove('hidden');
+          els.btnHeaderProfile.classList.remove('hidden');
+          switchMainTab('match');
+          connectMqttNetwork();
+
           if (state.activeSession) {
-            await restoreActiveSession(state.activeSession);
+            await finalizeMatch(state.activeSession, true);
           } else {
-            switchScreen('lobby');
+            switchMatchSubView('lobby');
           }
         }
       }
